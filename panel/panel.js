@@ -21,11 +21,18 @@
     });
   }
   function abrirApp() { $('#entrar').hidden = true; $('#app').hidden = false; sembrar(); pintar(); }
+  $('#verClave').addEventListener('click', function () {
+    var ver = $('#clave').type === 'password';
+    $('#clave').type = ver ? 'text' : 'password';
+    this.textContent = ver ? 'Ocultar' : 'Ver'; this.setAttribute('aria-pressed', String(ver));
+    this.setAttribute('aria-label', ver ? 'Ocultar la contraseña' : 'Mostrar la contraseña'); $('#clave').focus();
+  });
+  $('#clave').addEventListener('input', function () { $('#entrarErr').hidden = true; });
   $('#entrarForm').addEventListener('submit', function (e) {
     e.preventDefault();
     huella($('#clave').value).then(function (h) {
       if (h === HUELLA) { sessionStorage.setItem('instintia:panel', '1'); abrirApp(); }
-      else { $('#entrarErr').hidden = false; $('#clave').select(); }
+      else { $('#entrarErr').hidden = false; $('#clave').select(); var c = $('.entrar-caja'); c.classList.remove('mal'); void c.offsetWidth; c.classList.add('mal'); }
     });
   });
   $('#salir').addEventListener('click', function () { sessionStorage.removeItem('instintia:panel'); location.reload(); });

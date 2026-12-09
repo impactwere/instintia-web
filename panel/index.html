@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="panel.css?v=36">
+<link rel="stylesheet" href="panel.css?v=37">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -27,9 +27,10 @@
     <h1>Panel de orientación</h1>
     <p>Instintia · solicitudes, orientaciones y convocatorias</p>
     <label for="clave">Contraseña</label>
-    <input id="clave" type="password" autocomplete="current-password" required>
+    <div class="clave-caja"><input id="clave" type="password" autocomplete="current-password" required><button type="button" class="ver-clave" id="verClave" aria-label="Mostrar la contraseña" aria-pressed="false">Ver</button></div>
     <p class="err" id="entrarErr" role="alert" hidden>Contraseña incorrecta.</p>
     <button class="btn oro" type="submit">Entrar</button>
+    <a class="volver-web" href="../">← Volver a la web</a>
     <p class="demo-nota">Demostración de ImpactWere: los datos se guardan en este navegador. La versión real lleva servidor, contraseña propia y verificación en dos pasos.</p>
   </form>
 </section>
@@ -56,8 +57,8 @@
 <div class="velo" id="velo" hidden></div>
 <p class="aviso" id="aviso" role="status" hidden></p>
 
-<script src="../ficha.js?v=36"></script>
-<script src="../datos.js?v=36"></script>
-<script src="panel.js?v=36"></script>
+<script src="../ficha.js?v=37"></script>
+<script src="../datos.js?v=37"></script>
+<script src="panel.js?v=37"></script>
 </body>
 </html>
