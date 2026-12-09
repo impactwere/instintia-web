@@ -104,6 +104,10 @@ h1 span { color: var(--oro); }
 .abanico .n0 { left: 0; transform: rotate(-8deg) translateY(18px) scale(.9); }
 .abanico .n1 { left: 27%; z-index: 2; top: 0; transform: scale(1.04); border-color: var(--oro); }
 .abanico .n2 { right: 0; transform: rotate(8deg) translateY(18px) scale(.9); }
+.abanico .n0 span { left: 12px; right: 52%; font-size: 12.5px; }
+.abanico .n2 span { left: 52%; right: 12px; font-size: 12.5px; text-align: right; }
+.abanico .n0 span em, .abanico .n2 span em { font-size: 24px; }
+.abanico .naipe:hover span { left: 14px; right: 14px; text-align: left; font-size: 15px; }
 .abanico .naipe:hover { z-index: 3; transform: translateY(-8px) scale(1.06); }
 .cinta { position: absolute; left: 0; right: 0; bottom: 0; background: #0a0d09; border-top: 1px solid var(--linea); overflow: hidden; }
 .cinta-in { display: flex; gap: 34px; width: max-content; padding: 12px 0 9px; animation: cinta 40s linear infinite; font: 400 30px/1 var(--fT); letter-spacing: .14em; text-transform: uppercase; }
