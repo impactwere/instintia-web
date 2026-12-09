@@ -88,6 +88,8 @@ h1 span { color: var(--oro); }
 .entrada { color: var(--txt2); font-size: 18.5px; line-height: 1.6; max-width: 620px; margin: 22px 0 0; }
 .entrada b { color: #fff; }
 .portada-btns { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 32px; }
+.portada-mini { display: flex; gap: 8px; align-items: center; margin: 14px 0 0; color: var(--txt2); font-size: 14px; font-weight: 600; }
+.portada-mini .ico { color: var(--oro); width: 16px; height: 16px; }
 .sellos { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 28px 0 0; }
 .sellos li { font: 400 20px/1 var(--fT); letter-spacing: .03em; background: #fff; color: #10140d; padding: 9px 13px 7px; text-transform: uppercase; }
 .sellos li.oro { background: var(--oro); }
