@@ -466,3 +466,16 @@ h1 span { color: var(--oro); }
   #chat { inset: 0; width: auto; height: 100svh; max-height: none; border-radius: 0; border: 0; }
   body:has(#chat:not([hidden])) #flot { display: none; }
 }
+
+/* Texto corto del botón de la ficha: solo en móvil */
+.fc-corto { display: none; }
+/* Ficha de un curso en móvil: el botón principal en una línea y WhatsApp redondo al lado */
+@media (max-width: 600px) {
+  .fc-btns { display: grid; grid-template-columns: 1fr auto; flex-wrap: nowrap; }
+  .fc-btns .btn { min-height: 52px; }
+  .fc-btns .btn.oro { font-size: 14.5px; padding-inline: 14px; text-align: center; justify-content: center; }
+  .fc-btns .fc-wa { width: 52px; padding: 0; justify-content: center; background: var(--wa); border-color: var(--wa); color: #fff; }
+  .fc-largo { display: none; }
+  .fc-corto { display: inline !important; }
+  .fc-wa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
