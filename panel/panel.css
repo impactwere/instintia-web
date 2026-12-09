@@ -121,7 +121,8 @@ button.chip:hover { background: rgba(234, 184, 67, .18); }
 .estados { display: flex; flex-wrap: wrap; gap: 6px; }
 .estados button { border: 1px solid var(--linea); background: none; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 13px; color: var(--txt2); min-height: 36px; }
 .estados button[aria-pressed="true"] { background: var(--oro); color: #15110a; border-color: var(--oro); }
-.cita-form { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: end; }
+.cita-form { display: grid; grid-template-columns: 1.15fr .85fr 1.3fr; gap: 8px; align-items: end; }
+.cita-form > button, .cita-form > .btn { grid-column: 1 / -1; justify-content: center; }
 .campo { display: grid; gap: 4px; }
 .campo label { font-size: 13px; font-weight: 700; color: var(--txt2); }
 .campo input, .campo select, .campo textarea, textarea { width: 100%; background: #0f130d; border: 1px solid rgba(255, 255, 255, .16); border-radius: 10px; padding: 8px 10px; min-height: 40px; }
