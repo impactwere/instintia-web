@@ -41,7 +41,7 @@
     $('#cursos').innerHTML = lista.map(function (c) {
       var tag = c.oficial ? '<span class="curso-tag of">' + ICO('sello') + 'Oficial · ' + esc(c.codigo) + '</span>' : '<span class="curso-tag">' + esc(BLOQUE[c.bloque].corto) + '</span>';
       return '<article class="curso"><div class="curso-foto' + (c.foto ? '' : ' sin-foto') + '">' + (c.foto ? foto(c) : '<svg aria-hidden="true"><use href="#i-globo"/></svg>') + tag + '</div>' +
-        '<div class="curso-cuerpo"><h3>' + esc(c.nombre) + '</h3><div class="curso-datos">' + datosCurso(c) + '</div><p>' + esc(c.resumen) + '</p>' + convHtml(c) +
+        '<div class="curso-cuerpo"><h3>' + esc(c.nombre) + '</h3><div class="curso-datos">' + datosCurso(c) + '</div><p>' + esc(c.resumen) + '</p>' + (I.convocatoria(F, c.id).hay ? convHtml(c) : '') +
         '<div class="curso-btns"><button class="btn linea" type="button" data-ficha="' + c.id + '">Ver detalle</button><a class="btn oro" href="#orientacion" data-orienta data-curso="' + c.id + '">Orientarme</a></div></div></article>';
     }).join('');
   }
@@ -61,7 +61,7 @@
     dlg.innerHTML = '<button class="fc-x" type="button" aria-label="Cerrar" data-cierra-ficha>' + ICO('cerrar') + '</button>' +
       (c.foto ? '<img class="fc-foto" src="img/' + c.foto + '.webp" alt="" width="900" height="394">' : '<div class="fc-foto sin-foto" aria-hidden="true"><svg width="64" height="64"><use href="#i-globo"/></svg></div>') +
       '<div class="fc-in"><p class="kicker">' + esc(BLOQUE[c.bloque].nombre) + (c.codigo ? ' · ' + esc(c.codigo) : '') + '</p><h2 id="fcTit">' + esc(c.nombre) + '</h2><p>' + esc(c.resumen) + '</p>' +
-      '<dl>' + (c.horas ? '<dt>Horas</dt><dd>' + c.horas + ' horas</dd>' : '') + '<dt>Duración</dt><dd>' + esc(c.duracion) + '</dd><dt>Modalidad</dt><dd>' + esc(c.modalidad) + '</dd><dt>Titulación</dt><dd>' + esc(c.titulo) + '</dd>' +
+      '<dl>' + (/^\d+ horas\.?$/.test(c.duracion) || !c.duracion ? (c.horas ? '<dt>Duración</dt><dd>' + c.horas + ' horas</dd>' : '') : (c.horas ? '<dt>Horas</dt><dd>' + c.horas + ' horas</dd>' : '') + '<dt>Duración</dt><dd>' + esc(c.duracion) + '</dd>') + '<dt>Modalidad</dt><dd>' + esc(c.modalidad) + '</dd><dt>Titulación</dt><dd>' + esc(c.titulo) + '</dd>' +
       '<dt>Prácticas</dt><dd>Presenciales, en centros reales del sector.</dd><dt>Próxima convocatoria</dt><dd>' + esc(v.hay ? v.etiqueta + (v.texto !== v.etiqueta ? ' · ' + v.texto : '') : 'Fechas, plazas y precio: te los confirmamos en la orientación gratuita.') + '</dd></dl>' +
       '<div class="fc-btns"><a class="btn oro" href="#orientacion" data-orienta data-curso="' + c.id + '" data-cierra-ficha>Quiero orientación sobre este curso</a><a class="btn linea" href="' + esc(I.urlWhatsApp(F, 'Hola, me interesa «' + c.nombre + '». ¿Me podéis orientar?')) + '" target="_blank" rel="noopener">' + ICO('wa') + 'Preguntar por WhatsApp</a></div></div>';
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');

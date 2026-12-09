@@ -195,7 +195,7 @@ h1 span { color: var(--oro); }
 .fc-in dt { color: var(--oro2); font-weight: 700; }
 .fc-in dd { margin: 0; color: var(--txt2); }
 .fc-x { position: absolute; right: 12px; top: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .65); color: #fff; display: grid; place-items: center; }
-.fc-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.fc-btns { display: flex; gap: 10px; flex-wrap: wrap; position: sticky; bottom: 0; margin: 0 -28px -28px; padding: 16px 28px 20px; background: linear-gradient(180deg, rgba(22, 28, 19, .82), var(--caja) 38%); border-top: 1px solid var(--linea); }
 
 /* ---------- Prácticas ---------- */
 .prac { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
@@ -387,6 +387,19 @@ h1 span { color: var(--oro); }
   .test { padding: 22px 18px; }
   .test-ops { grid-template-columns: 1fr; }
   .cursos { grid-template-columns: 1fr; }
+  /* Móvil: tarjeta compacta (foto al lado, sin resumen: está en «Ver detalle») para no hacer 14 pantallas de scroll. */
+  .curso { flex-direction: row; }
+  .curso:hover { transform: none; }
+  .curso-foto { flex: 0 0 104px; aspect-ratio: auto; min-height: 100%; }
+  .curso-foto.sin-foto svg { width: 40px; height: 40px; }
+  .curso-tag { left: 6px; right: 6px; top: 6px; font-size: 11px; padding: 4px 7px; white-space: normal; line-height: 1.2; justify-content: center; text-align: center; }
+  .curso-tag .ico { display: none; }
+  .curso-tag:not(.of) { display: none; }
+  .curso-cuerpo { padding: 14px 14px 14px; gap: 8px; min-width: 0; }
+  .curso h3 { font-size: 16.5px; }
+  .curso-cuerpo > p:not(.conv) { display: none; }
+  .curso-btns { flex-wrap: wrap; }
+  .curso-btns .btn { min-height: 42px; padding: 8px 10px; font-size: 14px; flex: 1 1 100px; }
   .aviso-conv { grid-template-columns: 1fr; text-align: left; }
   .aviso-conv .ico { display: none; }
   .razones { grid-template-columns: 1fr; }
