@@ -485,3 +485,14 @@ h1 span { color: var(--oro); }
   .fc-corto { display: inline !important; }
   .fc-wa span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+/* Cabecera en móviles estrechos: cabe la lupa sin desbordar («gratis» ya lo dice el aviso de arriba) */
+@media (max-width: 420px) {
+  .btn-cab.oro em { display: none; }
+  .cab-acc { gap: 8px; }
+}
+@media (max-width: 350px) {
+  .marca { gap: 8px; min-height: 44px; display: flex; align-items: center; }
+  .marca img { width: 36px; height: 36px; }
+  .marca b { font-size: 22px; }
+  .btn-cab.oro { padding: 8px 12px; font-size: 13.5px; gap: 6px; }
+}
