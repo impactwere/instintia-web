@@ -21,7 +21,7 @@ Responde siempre en español.
 
 ## 2. Al terminar cada cambio que funcione (obligatorio)
 
-1. Pruebas: node pruebas/asistente.mjs. **Si fallan, no se sube**: arregla o deshaz, y dilo.
+1. Pruebas: node pruebas/revisar.mjs . && node pruebas/asistente.mjs && node pruebas/horario.mjs. **Si fallan, no se sube**: arregla o deshaz, y dilo.
 2. `git add` solo de los archivos que has tocado (nunca `git add .` a ciegas), `git commit -m "qué cambia y por qué"` y **`git push`**.
 3. `git status -sb` otra vez: no debe quedar `ahead` ni archivos sin guardar. Si el push se rechaza porque alguien subió antes: `git pull --rebase`, pruebas otra vez y `git push`.
 4. Di qué has cambiado, qué has comprobado y qué no.
@@ -40,7 +40,7 @@ Cambios grandes o arriesgados: rama (`git switch -c <nombre>`), `git push -u ori
 
 ## 4. Comandos
 
-- `python -m http.server 8931` y abrir http://127.0.0.1:8931/ · `node pruebas/asistente.mjs`
+- `python -m http.server 8931` y abrir http://127.0.0.1:8931/ · `node pruebas/asistente.mjs` · `node pruebas/horario.mjs` · `node pruebas/revisar.mjs .` · barrido en navegador: ver README
 
 ## 5. El resto de ImpactWere
 

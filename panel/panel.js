@@ -156,7 +156,7 @@
   function siguientePaso(s) {
     var h = (Date.now() - new Date(s.actualizada || s.creada)) / 36e5;
     switch (s.estado) {
-      case 'nueva': return h > 24 ? 'Llamar YA: lleva más de un día esperando' : 'Llamar hoy y agendar su orientación ' + (MODO[s.modalidad] || '').toLowerCase();
+      case 'nueva': return h > 24 ? 'Llamar YA: lleva más de un día esperando' : 'Llamar hoy y agendar su orientación' + ({ presencial: ' en la escuela', telefono: ' por teléfono', video: ' por videollamada' }[s.modalidad] || '');
       case 'contactada': return 'Cerrar día y hora de la orientación' + (h > 48 ? ' (hace ' + Math.round(h / 24) + ' días del último contacto)' : '');
       case 'cita': return s.cita ? 'Orientación el ' + new Date(s.cita.fecha + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' }) + ' a las ' + s.cita.hora + ': recordárselo la víspera' : 'Poner día y hora de la orientación';
       case 'orientada': return h > 48 ? 'Seguimiento: ¿se decide? Llamar para resolver dudas de la matrícula' : 'Enviarle por WhatsApp el resumen de lo hablado y volver a llamar en 2 días';

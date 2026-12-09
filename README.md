@@ -18,6 +18,7 @@ Todo está pensado como **embudo hacia la orientación académica gratuita**: de
   agendar la orientación, notas e historial; exportar a CSV), Agenda, Convocatorias (salen al momento en la web y en el asistente),
   Formaciones (visibles y destacadas), Preguntas sin respuesta (enseñarle al asistente) y Ajustes.
 - `ficha.js`: los datos de la escuela (una sola fuente). `datos.js`: guardado y convocatorias.
+- `404.html` (lleva `<base href="/instintia-web/">`: solo funciona publicada) e `img/compartir.jpg` (1200×630, para WhatsApp y redes).
 
 ## Es una demostración
 - Los datos se guardan **en el navegador** (localStorage `instintia:`); web y panel se ven en directo en el mismo navegador.
@@ -27,7 +28,8 @@ Todo está pensado como **embudo hacia la orientación académica gratuita**: de
 - La página lleva `noindex` hasta que la escuela la apruebe.
 
 ## Pendiente de confirmar con la escuela
-- Horario del equipo de orientación (el que se ve es provisional).
+- Horario del equipo de orientación (el que se ve es provisional). De él sale el aviso «Orientadores disponibles ahora»: hasta que lo
+  confirmen, ese aviso también es provisional.
 - Fechas de inicio, plazos y plazas de cada formación (se ponen en el panel, pestaña Convocatorias). No se inventan.
 - Precios: no se publican; se dan en la orientación.
 - Textos legales (privacidad) con sus datos de responsable.
@@ -36,6 +38,7 @@ Todo está pensado como **embudo hacia la orientación académica gratuita**: de
 ```
 python -m http.server 8931      # y abrir http://127.0.0.1:8931/  ·  panel en /panel/
 node pruebas/asistente.mjs      # 39 comprobaciones del asistente
+node pruebas/horario.mjs        # «orientadores disponibles ahora»: se saca del texto del horario, en hora de Madrid
 node pruebas/revisar.mjs .       # revisión estática (enlaces, ids, imágenes, botones…)
 CHROME=<chrome.exe> node pruebas/barrido.mjs http://127.0.0.1:8931 --anchos 320,390,768,1366   # en un navegador de verdad
 ```
