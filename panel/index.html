@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="panel.css?v=3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -38,13 +38,13 @@
   <aside class="lado">
     <a class="lado-marca" href="../" target="_blank" rel="noopener"><img src="../img/anagrama.png" alt="" width="40" height="40"><span><b>Instintia</b><small>Panel de orientación</small></span></a>
     <nav class="pest" id="pest" aria-label="Secciones del panel">
-      <button data-v="hoy" aria-current="page">Hoy</button>
-      <button data-v="solicitudes">Solicitudes <span class="cuenta" id="cNuevas"></span></button>
-      <button data-v="agenda">Agenda</button>
-      <button data-v="convocatorias">Convocatorias</button>
-      <button data-v="formaciones">Formaciones</button>
-      <button data-v="preguntas">Preguntas <span class="cuenta" id="cPreg"></span></button>
-      <button data-v="ajustes">Ajustes</button>
+      <button type="button" data-v="hoy" aria-current="page">Hoy</button>
+      <button type="button" data-v="solicitudes">Solicitudes <span class="cuenta" id="cNuevas"></span></button>
+      <button type="button" data-v="agenda">Agenda</button>
+      <button type="button" data-v="convocatorias">Convocatorias</button>
+      <button type="button" data-v="formaciones">Formaciones</button>
+      <button type="button" data-v="preguntas">Preguntas <span class="cuenta" id="cPreg"></span></button>
+      <button type="button" data-v="ajustes">Ajustes</button>
     </nav>
     <a class="lado-web" href="../" target="_blank" rel="noopener">Ver la web</a>
     <button class="lado-salir" id="salir" type="button">Salir</button>
@@ -56,8 +56,8 @@
 <div class="velo" id="velo" hidden></div>
 <p class="aviso" id="aviso" role="status" hidden></p>
 
-<script src="../ficha.js"></script>
-<script src="../datos.js"></script>
-<script src="panel.js"></script>
+<script src="../ficha.js?v=3"></script>
+<script src="../datos.js?v=3"></script>
+<script src="panel.js?v=3"></script>
 </body>
 </html>

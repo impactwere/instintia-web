@@ -9,13 +9,17 @@
 <meta name="theme-color" content="#0b0e0a">
 <meta property="og:title" content="Instintia · Escuela de fauna salvaje">
 <meta property="og:description" content="Orientación académica y profesional gratuita para trabajar con fauna salvaje.">
-<meta property="og:image" content="img/portada.webp">
+<meta property="og:image" content="https://impactwere.github.io/instintia-web/img/portada.webp">
+<meta property="og:url" content="https://impactwere.github.io/instintia-web/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<link rel="canonical" href="https://impactwere.github.io/instintia-web/">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;600;700;800&family=Space+Mono:wght@700&display=swap">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="estilos.css?v=3">
 <link rel="preload" as="image" href="img/portada.webp">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization","name":"Instintia","description":"Escuela profesional de fauna salvaje y conservación","telephone":"+34666957435","email":"info@instintia.es","address":{"@type":"PostalAddress","streetAddress":"Calle Blas de Cabrera 23","postalCode":"28806","addressLocality":"Alcalá de Henares","addressRegion":"Madrid","addressCountry":"ES"},"sameAs":["https://www.instagram.com/instintia/","https://www.facebook.com/cuidadordeanimalessalvajes"]}</script>
 </head>
@@ -145,11 +149,11 @@
     <h2 id="formTit" class="eco" data-eco="FORMACIONES">Formaciones con prácticas reales</h2>
     <p class="entrada">Cuatro bloques y un mismo método: ciencia, práctica y contacto directo con el sector. Todas incluyen prácticas presenciales en centros reales.</p>
     <div class="filtros" role="tablist" aria-label="Tipo de formación" id="filtros">
-      <button role="tab" aria-selected="true" data-f="todas">Todas</button>
-      <button role="tab" aria-selected="false" data-f="oficial">Oficiales</button>
-      <button role="tab" aria-selected="false" data-f="superior">Programas superiores</button>
-      <button role="tab" aria-selected="false" data-f="especial">Especializaciones</button>
-      <button role="tab" aria-selected="false" data-f="internacional">Internacional</button>
+      <button type="button" role="tab" aria-selected="true" data-f="todas">Todas</button>
+      <button type="button" role="tab" aria-selected="false" data-f="oficial">Oficiales</button>
+      <button type="button" role="tab" aria-selected="false" data-f="superior">Programas superiores</button>
+      <button type="button" role="tab" aria-selected="false" data-f="especial">Especializaciones</button>
+      <button type="button" role="tab" aria-selected="false" data-f="internacional">Internacional</button>
     </div>
     <p class="filtro-txt" id="filtroTxt"></p>
     <div class="cursos" id="cursos"></div>
@@ -280,27 +284,27 @@
 
 <!-- Botones flotantes (como en AJ7): la escuela, Instagram, WhatsApp y el asistente -->
 <div id="flot">
-  <button class="fl-pill" id="ubiBtn" aria-expanded="false" aria-controls="ubiPop" aria-label="Dónde está la escuela"><svg class="ico" aria-hidden="true"><use href="#i-escuela"/></svg><span>Escuela</span></button>
-  <button class="fl-pill ig" id="igBtn" aria-expanded="false" aria-controls="igPop" aria-label="Instagram de Instintia (@instintia)"><svg class="ico" aria-hidden="true"><use href="#i-insta"/></svg><span>Instintia</span></button>
-  <button class="fl-wa" id="waBtn" aria-expanded="false" aria-controls="waPop" aria-label="WhatsApp de Instintia"><svg aria-hidden="true" width="26" height="26"><use href="#i-wa"/></svg></button>
-  <button class="fl-chat" id="chatBtn" aria-expanded="false" aria-controls="chat"><svg class="ico" aria-hidden="true"><use href="#i-chispa"/></svg><span>¿Te oriento?</span></button>
+  <button type="button" class="fl-pill" id="ubiBtn" aria-expanded="false" aria-controls="ubiPop" aria-label="Dónde está la escuela"><svg class="ico" aria-hidden="true"><use href="#i-escuela"/></svg><span>Escuela</span></button>
+  <button type="button" class="fl-pill ig" id="igBtn" aria-expanded="false" aria-controls="igPop" aria-label="Instagram de Instintia (@instintia)"><svg class="ico" aria-hidden="true"><use href="#i-insta"/></svg><span>Instintia</span></button>
+  <button type="button" class="fl-wa" id="waBtn" aria-expanded="false" aria-controls="waPop" aria-label="WhatsApp de Instintia"><svg aria-hidden="true" width="26" height="26"><use href="#i-wa"/></svg></button>
+  <button type="button" class="fl-chat" id="chatBtn" aria-expanded="false" aria-controls="chat"><svg class="ico" aria-hidden="true"><use href="#i-chispa"/></svg><span>¿Te oriento?</span></button>
 </div>
 
 <div class="pop" id="ubiPop" role="dialog" aria-label="Dónde estamos" hidden>
-  <button class="pop-x" data-cierra-pop aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+  <button type="button" class="pop-x" data-cierra-pop aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
   <p class="pop-tit">La escuela</p>
   <p>Calle Blas de Cabrera 23<br>28806 Alcalá de Henares (Madrid)</p>
   <p class="pop-sub">Las prácticas, en centros del sector de toda España. Y si hace falta, te recogemos.</p>
   <div class="pop-btns"><a class="btn oro" href="https://maps.google.com/?q=Calle%20Blas%20de%20Cabrera%2023%2C%2028806%20Alcal%C3%A1%20de%20Henares" target="_blank" rel="noopener">Cómo llegar</a><a class="btn linea" href="#orientacion" data-orienta data-modo-pop="presencial">Visitarla en una orientación</a></div>
 </div>
 <div class="pop" id="igPop" role="dialog" aria-label="Instagram" hidden>
-  <button class="pop-x" data-cierra-pop aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+  <button type="button" class="pop-x" data-cierra-pop aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
   <p class="pop-tit">@instintia</p>
   <p>Prácticas, alumnos, animales y convocatorias: el día a día de la escuela.</p>
   <div class="pop-btns"><a class="btn ig-btn" href="https://www.instagram.com/instintia/" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-insta"/></svg>Abrir Instagram</a></div>
 </div>
 <div class="pop" id="waPop" role="dialog" aria-label="WhatsApp" hidden>
-  <button class="pop-x" data-cierra-pop aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+  <button type="button" class="pop-x" data-cierra-pop aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
   <p class="pop-tit">Escríbenos por WhatsApp</p>
   <p>Te contesta el equipo de orientación. Elige un mensaje para empezar:</p>
   <div class="wa-opc" id="waOpc"></div>
@@ -310,7 +314,7 @@
   <div class="chat-cab">
     <img src="img/anagrama.png" alt="" width="42" height="42">
     <div><b>Orientación Instintia</b><small><i class="punto"></i>Asistente · responde al momento</small></div>
-    <button class="chat-x" id="chatX" aria-label="Cerrar el asistente"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
+    <button type="button" class="chat-x" id="chatX" aria-label="Cerrar el asistente"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button>
   </div>
   <div class="chat-log" id="chatLog" aria-live="polite"></div>
   <div class="chat-sug" id="chatSug"></div>
@@ -323,9 +327,9 @@
 
 <dialog class="ficha-curso" id="fichaCurso" aria-labelledby="fcTit"></dialog>
 
-<script src="ficha.js"></script>
-<script src="datos.js"></script>
-<script src="web.js"></script>
-<script src="asistente.js"></script>
+<script src="ficha.js?v=3"></script>
+<script src="datos.js?v=3"></script>
+<script src="web.js?v=3"></script>
+<script src="asistente.js?v=3"></script>
 </body>
 </html>

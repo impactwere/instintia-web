@@ -133,13 +133,14 @@
     var cuenta = function (fn) { var m = {}; l.forEach(function (s) { var k = fn(s); if (k) m[k] = (m[k] || 0) + 1; }); return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }).map(function (k) { return [k, m[k]]; }); };
     var chips = function (arr, campo) { return arr.length ? '<div class="chips">' + arr.map(function (x) { return '<button class="chip" type="button" data-filtra="' + campo + '" data-valor="' + esc(x[0]) + '">' + esc(x[0]) + '<b>' + x[1] + '</b></button>'; }).join('') + '</div>' : '<p class="sub">Aún sin datos.</p>'; };
     $('#vista').innerHTML = '<h1>Hoy</h1><p class="sub">' + new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · De cada solicitud, a una orientación; de cada orientación, a una matrícula.</p>' + cintaDemo() +
+      (I.sinRespuesta().length ? '<p class="demo-cinta">🤔 El asistente no supo contestar ' + I.sinRespuesta().length + (I.sinRespuesta().length > 1 ? ' preguntas' : ' pregunta') + '. Enséñale la respuesta y la usará desde ya. <button class="btn peque" type="button" data-ir="preguntas">Ver preguntas</button></p>' : '') +
       '<div class="kpis"><div class="kpi' + (tarde.length ? ' alerta' : '') + '"><b>' + nuevas.length + '</b><span>Sin contactar' + (tarde.length ? ' (' + tarde.length + ' de hace más de 24 h)' : '') + '</span></div>' +
       '<div class="kpi"><b>' + citasHoy.length + '</b><span>Orientaciones hoy</span></div>' +
       '<div class="kpi"><b>' + orientadas.length + '</b><span>Orientaciones hechas</span></div>' +
       '<div class="kpi"><b>' + (orientadas.length ? Math.round(mat.length * 100 / orientadas.length) : 0) + ' %</b><span>De orientación a matrícula</span></div></div>' +
       '<div class="dos"><section class="caja"><h2>A quién llamar primero <small>las más calientes arriba</small></h2>' +
       (llamar.length ? '<div class="lista">' + llamar.map(filaSol).join('') + '</div>' : '<p class="vacio">Nadie pendiente de llamar. 🎉</p>') + '</section>' +
-      '<div style="display:grid;gap:20px;align-content:start"><section class="caja"><h2>Embudo</h2><div class="embudo">' + pasos.map(function (p) { return '<div class="embudo-fila"><span>' + p[0] + '</span><i style="width:' + Math.round(p[1] * 100 / max) + '%"></i><b>' + p[1] + '</b></div>'; }).join('') + '</div></section>' +
+      '<div style="display:grid;gap:20px;align-content:start">' + (citasHoy.length ? '<section class="caja"><h2>Orientaciones de hoy</h2>' + citasHoy.sort(function (a, b) { return a.cita.hora.localeCompare(b.cita.hora); }).map(function (s) { return '<div class="cita"><time>' + esc(s.cita.hora) + '</time><div><b>' + esc(s.nombre) + '</b><small>' + esc(MODO[s.cita.modalidad] || '') + '</small></div><button class="btn peque" type="button" data-sol="' + s.id + '">Ficha</button></div>'; }).join('') + '</section>' : '') + '<section class="caja"><h2>Embudo</h2><div class="embudo">' + pasos.map(function (p) { return '<div class="embudo-fila"><span>' + p[0] + '</span><i style="width:' + Math.round(p[1] * 100 / max) + '%"></i><b>' + p[1] + '</b></div>'; }).join('') + '</div></section>' +
       '<section class="caja reparto"><h2>Perfil de quien pregunta</h2>' +
       '<div><h3>Experiencia</h3>' + chips(cuenta(function (s) { return (s.perfil || {}).experiencia; }), 'experiencia') + '</div>' +
       '<div><h3>Ahora mismo</h3>' + chips(cuenta(function (s) { return (s.perfil || {}).situacion; }), 'situacion') + '</div>' +
@@ -328,6 +329,7 @@
   $('#vista').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.sol) return abrirSol(b.dataset.sol);
+    if (b.dataset.ir) { vista = b.dataset.ir; return pintar(); }
     if (b.dataset.filtra) {
       filtros = { q: '', estado: '', modalidad: '', experiencia: '', situacion: '', procedencia: '', curso: '' };
       if (b.dataset.filtra === 'cursoNombre') { var c = F.cursos.find(function (x) { return x.corto === b.dataset.valor; }); filtros.curso = c ? c.id : ''; } else filtros[b.dataset.filtra] = b.dataset.valor;

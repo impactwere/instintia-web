@@ -36,4 +36,6 @@ Todo está pensado como **embudo hacia la orientación académica gratuita**: de
 ```
 python -m http.server 8931      # y abrir http://127.0.0.1:8931/  ·  panel en /panel/
 node pruebas/asistente.mjs      # 39 comprobaciones del asistente
+node pruebas/revisar.mjs .       # revisión estática (enlaces, ids, imágenes, botones…)
+CHROME=<chrome.exe> node pruebas/barrido.mjs http://127.0.0.1:8931 --anchos 320,390,768,1366   # en un navegador de verdad
 ```

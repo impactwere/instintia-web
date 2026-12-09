@@ -186,6 +186,7 @@
   /* ---------- Formulario de orientación ---------- */
   function validar(nombre, tel, acepto, campos) {
     Object.keys(campos).forEach(function (k) { campos[k].removeAttribute('aria-invalid'); });
+    if (/[<>{}]/.test(nombre)) { campos.nombre.setAttribute('aria-invalid', 'true'); campos.nombre.focus(); return 'Escribe solo tu nombre, sin símbolos.'; }
     if (nombre.length < 2) { campos.nombre.setAttribute('aria-invalid', 'true'); campos.nombre.focus(); return 'Escribe tu nombre para saber a quién llamamos.'; }
     if (tel.replace(/\D/g, '').length < 9) { campos.tel.setAttribute('aria-invalid', 'true'); campos.tel.focus(); return 'Revisa el teléfono: necesitamos 9 cifras para llamarte o escribirte.'; }
     if (!acepto) return 'Marca la casilla para que podamos usar tus datos solo para orientarte.';
@@ -261,7 +262,9 @@
 
   /* ---------- Escuela, razones, centros, dudas ---------- */
   function pintarTextos() {
-    $$('[data-anuncio]').forEach(function (n) { n.textContent = F.anuncio; });
+    /* En móvil solo se ve lo de antes del primer «·», para que la portada suba. */
+    var an = String(F.anuncio).split(' · ');
+    $$('[data-anuncio]').forEach(function (n) { n.innerHTML = esc(an[0]) + (an.length > 1 ? '<span class="an-mas"> · ' + esc(an.slice(1).join(' · ')) + '</span>' : ''); });
     $('[data-frase]').textContent = F.directora.frase;
     $('[data-dir-nombre]').textContent = F.directora.nombre;
     $('[data-dir-cargo]').textContent = F.directora.cargo;
@@ -272,6 +275,9 @@
     $('#faq').innerHTML = F.preguntas.map(function (p, i) {
       return '<details' + (i === 0 ? ' open' : '') + '><summary>' + esc(p[0]) + '</summary><p>' + esc(p[1]) + ' <a href="#orientacion" data-orienta>Pedir orientación</a></p></details>';
     }).join('');
+    /* Las mismas preguntas que se ven, para Google (FAQPage). */
+    var ld = document.getElementById('ldDudas') || document.head.appendChild(Object.assign(document.createElement('script'), { id: 'ldDudas', type: 'application/ld+json' }));
+    ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: F.preguntas.map(function (p) { return { '@type': 'Question', name: p[0], acceptedAnswer: { '@type': 'Answer', text: p[1] } }; }) });
   }
 
   /* ---------- Flotantes: escuela, Instagram, WhatsApp ---------- */
