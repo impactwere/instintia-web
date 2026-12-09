@@ -242,6 +242,13 @@ h1 span { color: var(--oro); }
 .lista-ok .ico { color: var(--oro); margin-top: 3px; }
 .horario { display: flex; gap: 10px; color: var(--txt2); font-size: 14.5px; }
 .horario .ico { color: var(--oro); margin-top: 3px; }
+.estado-hor { display: inline-flex; gap: 9px; align-items: center; font-size: 14px; font-weight: 700; color: var(--txt2); background: rgba(255, 255, 255, .05); border: 1px solid var(--linea); border-radius: 999px; padding: 6px 14px 6px 12px; margin: 0 0 14px; }
+.estado-hor i { width: 9px; height: 9px; border-radius: 50%; background: var(--oro); flex: none; }
+.estado-hor.si { color: #bff0cb; border-color: rgba(127, 220, 154, .35); }
+.estado-hor.si i { background: #4ade80; box-shadow: 0 0 0 0 rgba(74, 222, 128, .6); animation: latido-hor 2s infinite; }
+@keyframes latido-hor { 70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); } 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); } }
+@media (prefers-reduced-motion: reduce) { .estado-hor.si i { animation: none; } }
+.pop .estado-hor { margin: 0 0 12px; font-size: 13px; }
 .form { background: var(--caja); border: 1px solid rgba(234, 184, 67, .35); border-radius: var(--r2); padding: 30px; box-shadow: var(--sombra); display: grid; gap: 16px; }
 .f-modo { border: 0; padding: 0; margin: 0; }
 .f-modo legend { font-weight: 800; font-size: 17px; margin-bottom: 10px; padding: 0; }

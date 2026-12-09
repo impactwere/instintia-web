@@ -322,7 +322,16 @@
   }
 
   /* ---------- Todo junto, y en vivo si el panel cambia algo ---------- */
-  function pintarTodo() { F = I.ficha(); pintarAbanico(); pintarCursos(); pintarForm(); pintarTextos(); pintarWa(); }
+  /* Punto verde «disponibles ahora» o cuándo atienden, junto al formulario y en el aviso de WhatsApp. */
+  function pintarEstado() {
+    var e = I.horarioEstado(F);
+    $$('[data-estado-hor]').forEach(function (n) {
+      n.hidden = !e; if (!e) return;
+      n.className = 'estado-hor' + (e.abierto ? ' si' : ''); n.innerHTML = '<i aria-hidden="true"></i>' + esc(e.texto);
+    });
+  }
+  setInterval(pintarEstado, 60000);
+  function pintarTodo() { F = I.ficha(); pintarAbanico(); pintarCursos(); pintarForm(); pintarTextos(); pintarWa(); pintarEstado(); }
   pintarTodo(); pintarTest();
   window.addEventListener('instintia:cambio', function (e) { if (e.detail !== 'solicitudes' && e.detail !== 'sinRespuesta') pintarTodo(); });
 

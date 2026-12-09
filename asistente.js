@@ -138,7 +138,7 @@
         case 'empleo':
           return 'Al estudiar con nosotros entras en la <b>bolsa de empleo inter-centros</b>, con empresas de toda España y de fuera. La contratación depende de tu experiencia, tus prácticas y lo que pida cada centro: en la orientación te contamos, con honestidad, qué perfiles se buscan de verdad.';
         case 'horario':
-          return 'El equipo de orientación atiende ' + esc(F.horarioOrientacion.charAt(0).toLowerCase() + F.horarioOrientacion.slice(1)) + '. Yo estoy aquí siempre: si me dejas tu contacto, te llaman ellos.';
+          return 'El equipo de orientación atiende ' + esc(F.horarioOrientacion.charAt(0).toLowerCase() + F.horarioOrientacion.slice(1)) + '.' + (function () { var e = I.horarioEstado && I.horarioEstado(F); return e ? ' <b>' + esc(e.abierto ? 'Ahora mismo hay orientadores disponibles.' : e.texto.split(';')[0] + '.') + '</b>' : ''; })() + ' Yo estoy aquí siempre: si me dejas tu contacto, te llaman ellos.';
         case 'campus':
           return 'Si ya eres alumno, el campus está en <a href="' + esc(ct.campus) + '" target="_blank" rel="noopener">campus.instintia.es</a>.';
         case 'catalogo': {
