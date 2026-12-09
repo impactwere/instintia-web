@@ -144,7 +144,7 @@
   }
 
   // ---------------------------------------------------------------- HOY
-  function saludo() { const h = new Date().getHours(); return h < 14 ? 'Buenos días.' : h < 21 ? 'Buenas tardes.' : 'Buenas noches.'; }
+  function saludo() { const h = new Date().getHours(); return h < 6 ? 'Buenas noches.' : h < 14 ? 'Buenos días.' : h < 21 ? 'Buenas tardes.' : 'Buenas noches.'; }
   function kpi(c, ico, num, txt, ir) { return `<button class="kpi" type="button" style="--c:${c}" data-ir="${ir}"><span class="ico">${ico}</span><span><b>${num}</b><span>${esc(txt)}</span></span></button>`; }
   function filaCita(r, conFecha = false) {
     const acc = r.estado === 'confirmada'
@@ -156,7 +156,10 @@
       <div class="acc">${acc}<button class="btn chico" data-chat="${esc(r.tel)}">Chat</button></div></article>`;
   }
   function vistaHoy() {
-    const t = tareas(); const hoy = citasDe(hoyISO());
+    const t0 = tareas(); const hoy = citasDe(hoyISO());
+    // muchas orientaciones sin marcar: una sola tarea, que se marcan en la columna de al lado
+    const sinMarcar = t0.filter((x) => x.tipo === 'marcar');
+    const t = sinMarcar.length >= 3 ? [...t0.filter((x) => x.tipo !== 'marcar'), { tipo: 'marcarVarias', rs: sinMarcar.map((x) => x.r) }] : t0;
     const nuevos = datos.interesados.filter((i) => i.alta && Date.now() - i.alta < 7 * 864e5).length;
     const tarea = (x) => {
       if (x.tipo === 'aviso') {
@@ -164,10 +167,11 @@
         return `<div class="tarea" style="--c:${queja ? 'var(--mal)' : 'var(--aviso)'}"><div class="t"><b>${queja ? 'Queja: contestar' : a.tipo === 'cierre' ? 'Día sin orientación con citas' : a.tipo === 'envio' ? 'Mensaje sin entregar' : `${esc(quien)} quiere hablar con alguien`}</b><p>${esc(a.texto.split('\n')[0].slice(0, 200))} · ${hace(a.ts)}${a.responsable ? ` · lo lleva ${esc(a.responsable)}` : ''}</p></div>
           <div class="acc">${a.tel ? `<button class="btn p chico" data-chat="${esc(a.tel)}">Contestar</button>` : ''}<button class="btn chico" data-resolver="${esc(a.id)}">Hecho</button></div></div>`;
       }
+      if (x.tipo === 'marcarVarias') return `<div class="tarea" style="--c:var(--oro)"><div class="t"><b>${x.rs.length} orientaciones sin marcar</b><p>${x.rs.slice(0, 2).map((r) => `${esc(r.nombre)} (${esc(r.hora)})`).join(', ')} y ${plural(x.rs.length - 2, 'más', 'más')}. Márcalas al terminar cada una: así las estadísticas salen bien.</p></div><div class="acc"><button class="btn p chico" data-ir="agenda">Marcar en la agenda</button></div></div>`;
       if (x.tipo === 'marcar') return `<div class="tarea" style="--c:var(--oro)"><div class="t"><b>¿Se atendió a ${esc(x.r.nombre)}?</b><p>Orientación de las ${esc(x.r.hora)} · ${esc(MOD[x.r.servicio] || '')}</p></div><div class="acc"><button class="btn bien chico" data-a="atendida" data-id="${esc(x.r.id)}">Atendida</button><button class="btn chico" data-a="no_vino" data-id="${esc(x.r.id)}">No vino</button></div></div>`;
       return `<div class="tarea" style="--c:#5aa7f0"><div class="t"><b>Recordatorios de mañana</b><p>${plural(x.n, 'persona tiene', 'personas tienen')} orientación mañana y aún no se les ha recordado.</p></div><div class="acc"><button class="btn p chico" data-ir="agenda" data-recordar>Revisar y enviar</button></div></div>`;
     };
-    return `<p class="hola"><b>${saludo()}</b> ${t.length ? `Tienes ${plural(t.length, 'cosa', 'cosas')} por hacer.` : 'Todo al día: el asistente se encarga del resto.'}</p>
+    return `<p class="hola"><b>${saludo()}</b> ${t0.length ? `Tienes ${plural(t0.length, 'cosa', 'cosas')} por hacer.` : 'Todo al día: el asistente se encarga del resto.'}</p>
       <div class="kpis">
         ${kpi('#eab843', ICO.hoy, hoy.length, `Orientaciones hoy${hoy.length ? ` · ${hoy.filter((r) => r.estado !== 'confirmada').length} hechas` : ''}`, 'agenda')}
         ${kpi('#f472b6', ICO.interesados, nuevos, 'Interesados nuevos esta semana', 'interesados')}
@@ -175,7 +179,7 @@
         ${kpi('#a78bfa', ICO.pregunta, datos.sinEntender.length, 'Preguntas sin respuesta', 'asistente')}
       </div>
       <div class="dos ancha">
-        <div class="caja"><h3>Para hacer ahora <span class="cuenta">${t.length}</span></h3>${t.length ? t.map(tarea).join('') : '<div class="vacio"><b>Nada pendiente</b>Cuando alguien pida hablar con una persona, aparecerá aquí.</div>'}</div>
+        <div class="caja"><h3>Para hacer ahora <span class="cuenta">${t0.length}</span></h3>${t.length ? t.map(tarea).join('') : '<div class="vacio"><b>Nada pendiente</b>Cuando alguien pida hablar con una persona, aparecerá aquí.</div>'}</div>
         <div class="caja"><h3>Orientaciones de hoy <small>${esc(diaLargo(hoyISO()))}</small></h3>${hoy.length ? hoy.map((r) => filaCita(r)).join('') : '<div class="vacio"><b>Hoy no hay orientaciones</b>Las que cierre el asistente aparecerán aquí.</div>'}</div>
       </div>`;
   }
@@ -219,7 +223,7 @@
       <select id="fSit" aria-label="Estudia o trabaja" style="max-width:190px"><option value="">Estudia o trabaja</option>${ops('situacion').map((x) => `<option ${x === fSit ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
       <input type="search" id="qInt" class="buscar" placeholder="Buscar nombre, curso o ciudad" value="${esc(qInt)}" aria-label="Buscar interesados"></div>
       <div class="caja">${l.length ? `<table class="tabla-movil"><thead><tr><th>Persona</th><th>Perfil</th><th>Punto</th><th>Orientación</th><th>Último mensaje</th></tr></thead><tbody>
-        ${l.slice(0, 300).map((i) => `<tr class="fila" data-chat="${esc(i.tel)}" tabindex="0"><td><b>${esc(i.nombre)}</b><small>${esc(telBonito(i.tel))}</small></td><td>${perfilChips(i.perfil, i.interes) || '<small>Aún no lo ha contado</small>'}</td><td>${fase(i.fase)}${i.derivado ? ' <span class="etq aviso">Espera persona</span>' : ''}</td><td>${i.proxima ? `${esc(diaCorto(i.proxima.fecha))} · ${esc(i.proxima.hora)}<small>${esc(MOD[i.proxima.servicio] || '')}</small>` : '<small>—</small>'}</td><td>${esc(hace(i.ultimo))}<small>${plural(i.mensajes, 'mensaje', 'mensajes')}</small></td></tr>`).join('')}
+        ${l.slice(0, 300).map((i) => `<tr class="fila" data-chat="${esc(i.tel)}" tabindex="0"><td><b>${esc(i.nombre)}</b><small>${esc(telBonito(i.tel))}</small></td><td>${perfilChips(i.perfil, i.interes) || '<small>Aún no lo ha contado</small>'}</td><td>${fase(i.fase)}${i.derivado ? ' <span class="etq aviso">Espera persona</span>' : ''}</td><td>${i.proxima ? `${esc(diaCorto(i.proxima.fecha))} · ${esc(i.proxima.hora)}<small>${esc(MOD[i.proxima.servicio] || '')}</small>` : '<small>—</small>'}</td><td>${esc(hace(i.ultimo))}<small>${i.mensajes ? plural(i.mensajes, 'mensaje', 'mensajes') : 'reservada sin chat'}</small></td></tr>`).join('')}
       </tbody></table>` : '<div class="vacio"><b>Nadie con esos filtros</b>Prueba a quitar alguno.</div>'}</div>`;
   }
 
@@ -241,7 +245,7 @@
     const comoInteresado = !real && modoSim && !yo?.derivado;
     const inter = datos.interesados.find((i) => i.tel === telSel);
     const SUG = datos.sugerencias || [];
-    const lista = cs.map((c) => `<button type="button" class="contacto" data-tel="${esc(c.tel)}" aria-current="${c.tel === telSel}"><span class="avatar ${c.cliente ? '' : 'gris'}">${esc(iniciales(c.nombre))}</span><span class="txt"><b>${esc(c.nombre)}</b><small>${esc(c.ultimo || 'Sin mensajes')}</small></span><time>${c.ts ? esc(hace(c.ts)) : ''}</time>${c.derivado ? '<i class="espera" title="Espera a una persona"></i>' : ''}</button>`).join('');
+    const lista = cs.map((c) => `<button type="button" class="contacto" data-tel="${esc(c.tel)}" aria-current="${c.tel === telSel}"><span class="avatar ${c.cliente ? '' : 'gris'}">${esc(iniciales(c.nombre))}</span><span class="txt"><b>${esc(c.nombre)}</b><small>${esc(c.ultimo || (c.fijo ? 'Número de prueba: escribe como si fueras él' : 'Aún no ha escrito'))}</small></span><time>${c.ts ? esc(hace(c.ts)) : ''}</time>${c.derivado ? '<i class="espera" title="Espera a una persona"></i>' : ''}</button>`).join('');
     const chat = datos.chat.length ? datos.chat.map(burbuja).join('') : `<div class="sugs"><p>Escribe como si fueras un futuro alumno, o prueba una frase:</p>${SUG.map((s) => `<button type="button" data-sug>${esc(s)}</button>`).join('')}</div>`;
     return `<div class="conv">
       <div class="caja lista-chats"><input type="search" id="qChat" placeholder="Buscar chat" value="${esc(qChat)}" aria-label="Buscar chat">${datos.demo ? '<button class="btn chico" data-a="nuevo" style="margin-top:8px">+ Probar con un número nuevo</button>' : ''}<div class="cs">${lista || '<div class="vacio">Todavía no ha escrito nadie.</div>'}</div></div>
@@ -297,8 +301,8 @@
           ${sin.length ? sin.slice(0, 40).map((x) => `<div class="tarea" style="--c:#a78bfa"><div class="t"><b>«${esc(x.texto.slice(0, 160))}»</b><p>${x.veces > 1 ? `${x.veces} veces · ` : ''}${hace(x.ts)}${x.paso ? ` · ${esc(x.paso)}` : ''}</p></div><div class="acc"><button class="btn p chico" data-ensenar="${esc(x.id)}">Enseñar respuesta</button><button class="btn chico" data-revisado="${esc(x.id)}">Ignorar</button></div></div>`).join('') : '<div class="vacio"><b>Nada pendiente</b>El asistente ha sabido contestar todo.</div>'}
         </div>
         <div class="caja" id="cajaEnsenar"><h3>Enseñar una respuesta</h3>
-          <label class="campo">Pregunta de ejemplo (una por línea)<textarea id="ensEj" maxlength="800" placeholder="¿Se puede aparcar cerca de la escuela?"></textarea></label>
-          <label class="campo" style="margin-top:8px">Qué debe contestar<textarea id="ensTx" maxlength="800" placeholder="Sí, hay aparcamiento gratuito en la calle."></textarea></label>
+          <label class="campo">Pregunta de ejemplo (una por línea)<textarea id="ensEj" maxlength="800" placeholder="Ej.: ¿Se puede llegar en transporte público?"></textarea></label>
+          <label class="campo" style="margin-top:8px">Qué debe contestar<textarea id="ensTx" maxlength="800" placeholder="La respuesta exacta que quiere dar la escuela"></textarea></label>
           <input type="hidden" id="ensIds"><div style="margin-top:10px"><button class="btn p" data-a="aprender">Guardar respuesta</button></div></div>
       </div>
       <div>
