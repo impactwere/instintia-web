@@ -125,6 +125,9 @@ button.chip:hover { background: rgba(234, 184, 67, .18); }
 textarea { min-height: 80px; resize: vertical; }
 .historial { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 13.5px; color: var(--txt2); }
 .historial time { color: var(--txt3); margin-right: 8px; }
+.paso-sig { display: grid; gap: 2px; background: rgba(214, 213, 95, .1); border: 1px solid rgba(214, 213, 95, .35); border-radius: 12px; padding: 10px 14px; margin: 0 0 10px; font-weight: 700; color: #f1f0c4; }
+.paso-sig span { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--lima); }
+.sol-n small.tarde { color: var(--rojo); font-weight: 700; }
 .guion { background: var(--caja); border: 1px solid rgba(234, 184, 67, .3); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--txt2); }
 .guion b { color: var(--oro2); }
 

@@ -94,8 +94,10 @@
   function perfilTxt(pf) { pf = pf || {}; return [pf.experiencia, pf.situacion, pf.procedencia].filter(function (v) { return v && v !== 'No lo dice'; }); }
   function zona(p) { var n = I.norm(p); if (!n || n === 'no lo dice') return 'Sin decir'; if (/fuera de espana/.test(n)) return 'Fuera de España'; if (CERCA.test(n) || n === 'comunidad de madrid') return 'Madrid y alrededores'; return 'Resto de España'; }
   function waTexto(s) {
-    var c = curso((s.intereses || [])[0]);
-    return 'Hola ' + s.nombre.split(' ')[0] + ', soy del equipo de orientación de Instintia 🐾. Vimos que te interesa ' + (c ? c.corto : 'formarte con fauna salvaje') + '. ¿Te viene bien que hablemos ' + (s.modalidad === 'video' ? 'por videollamada' : s.modalidad === 'presencial' ? 'en la escuela' : 'por teléfono') + (s.franja ? ' por la ' + s.franja.toLowerCase() : '') + '? Dime un día y una hora y te lo reservo.';
+    var c = curso((s.intereses || [])[0]), n = s.nombre.split(' ')[0];
+    if (s.estado === 'cita' && s.cita) return 'Hola ' + n + ' 🐾 Te recordamos tu orientación gratuita con Instintia el ' + new Date(s.cita.fecha + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) + ' a las ' + s.cita.hora + ' (' + (MODO[s.cita.modalidad] || '').toLowerCase() + '). Si te surge algo, dínoslo y la cambiamos.';
+    if (s.estado === 'orientada') return 'Hola ' + n + ', gracias por la orientación de estos días 🐾. ¿Te ha quedado alguna duda sobre ' + (c ? c.corto : 'la formación') + ', las fechas o la matrícula? Estamos aquí para ayudarte.';
+    return 'Hola ' + n + ', soy del equipo de orientación de Instintia 🐾. Vimos que te interesa ' + (c ? c.corto : 'formarte con fauna salvaje') + '. ¿Te viene bien que hablemos ' + (s.modalidad === 'video' ? 'por videollamada' : s.modalidad === 'presencial' ? 'en la escuela' : 'por teléfono') + (s.franja ? ' por la ' + s.franja.toLowerCase() : '') + '? Dime un día y una hora y te lo reservo.';
   }
   function telLimpio(t) { var d = String(t).replace(/\D/g, ''); return d.length === 9 ? '34' + d : d; }
 
@@ -148,10 +150,22 @@
       '<div><h3>Formación que interesa</h3>' + chips(cuenta(function (s) { var c = curso((s.intereses || [])[0]); return c ? c.corto : ''; }), 'cursoNombre') + '</div></section></div></div>';
   }
 
+  /** Qué toca hacer con esta solicitud ahora, para que nadie se quede a medias en el embudo. */
+  function siguientePaso(s) {
+    var h = (Date.now() - new Date(s.actualizada || s.creada)) / 36e5;
+    switch (s.estado) {
+      case 'nueva': return h > 24 ? 'Llamar YA: lleva más de un día esperando' : 'Llamar hoy y agendar su orientación ' + (MODO[s.modalidad] || '').toLowerCase();
+      case 'contactada': return 'Cerrar día y hora de la orientación' + (h > 48 ? ' (hace ' + Math.round(h / 24) + ' días del último contacto)' : '');
+      case 'cita': return s.cita ? 'Orientación el ' + new Date(s.cita.fecha + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' }) + ' a las ' + s.cita.hora + ': recordárselo la víspera' : 'Poner día y hora de la orientación';
+      case 'orientada': return h > 48 ? 'Seguimiento: ¿se decide? Llamar para resolver dudas de la matrícula' : 'Enviarle por WhatsApp el resumen de lo hablado y volver a llamar en 2 días';
+      case 'matriculada': return 'Ya es alumno: darle la bienvenida y el acceso al campus';
+      default: return 'Nada: no sigue. Revisar en la próxima convocatoria';
+    }
+  }
   function filaSol(s) {
     var t = temperatura(s), c = curso((s.intereses || [])[0]);
     return '<button class="sol" type="button" data-sol="' + s.id + '"><span class="temp ' + t + '" title="' + TEMP[t] + '"></span>' +
-      '<span class="sol-n"><b>' + esc(s.nombre || 'Sin nombre') + '</b><small>' + esc(s.telefono) + ' · ' + hace(s.creada) + '</small></span>' +
+      '<span class="sol-n"><b>' + esc(s.nombre || 'Sin nombre') + '</b><small' + (s.estado === 'nueva' && Date.now() - new Date(s.creada) > 864e5 ? ' class="tarde" title="Más de 24 h sin contactar"' : '') + '>' + esc(s.telefono) + ' · ' + hace(s.creada) + '</small></span>' +
       '<span class="sol-p">' + esc(c ? c.corto : 'Sin formación decidida') + ' · ' + esc(MODO[s.modalidad] || 'Sin preferencia') + '<div class="chips">' + perfilTxt(s.perfil).map(function (p) { return '<span class="chip">' + esc(p) + '</span>'; }).join('') + '</div></span>' +
       '<span class="sol-f"><small>' + esc(s.origen) + '</small></span><span class="estado e-' + s.estado + '">' + esc(ENOMBRE[s.estado] || s.estado) + '</span></button>';
   }
@@ -208,8 +222,8 @@
       (zona(pf.procedencia) === 'Resto de España' || zona(pf.procedencia) === 'Fuera de España' ? 'Vive lejos: cuéntale lo de «te recogemos» y la semipresencial. ' : '') +
       (pf.experiencia === 'Sin experiencia previa' ? 'Empieza de cero: tranquilízale, la mayoría no pide estudios previos.' : '');
     $('#cajon').innerHTML = '<div class="cajon-cab"><div><span class="estado e-' + s.estado + '">' + esc(ENOMBRE[s.estado]) + '</span> <span class="chip">' + TEMP[t] + '</span><h2>' + esc(s.nombre || 'Sin nombre') + '</h2><small style="color:var(--txt3)">' + esc(s.origen) + ' · ' + fecha(s.creada, true) + (s.ejemplo ? ' · ejemplo' : '') + '</small></div><button class="cerrar" type="button" data-cierra aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>' +
-      '<div class="acciones"><a class="btn" href="tel:+' + telLimpio(s.telefono) + '"><svg class="ico" aria-hidden="true"><use href="#i-telefono"/></svg>Llamar</a><a class="btn wa" href="https://wa.me/' + telLimpio(s.telefono) + '?text=' + encodeURIComponent(waTexto(s)) + '" target="_blank" rel="noopener" data-wa><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp con mensaje</a>' + (s.correo ? '<a class="btn" href="mailto:' + esc(s.correo) + '">Correo</a>' : '') + '</div>' +
-      '<p class="guion">' + guion + '</p>' +
+      '<div class="acciones"><a class="btn" href="tel:+' + telLimpio(s.telefono) + '"><svg class="ico" aria-hidden="true"><use href="#i-telefono"/></svg>Llamar</a><a class="btn wa" href="https://wa.me/' + telLimpio(s.telefono) + '?text=' + encodeURIComponent(waTexto(s)) + '" target="_blank" rel="noopener" data-wa><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>' + (s.estado === 'cita' && s.cita ? 'Recordatorio por WhatsApp' : s.estado === 'orientada' ? 'Seguimiento por WhatsApp' : 'WhatsApp con mensaje') + '</a>' + (s.correo ? '<a class="btn" href="mailto:' + esc(s.correo) + '">Correo</a>' : '') + '</div>' +
+      '<p class="paso-sig"><span>Siguiente paso</span>' + esc(siguientePaso(s)) + '</p><p class="guion">' + guion + '</p>' +
       '<dl class="datos"><dt>Teléfono</dt><dd>' + esc(s.telefono) + '</dd>' + (s.correo ? '<dt>Correo</dt><dd>' + esc(s.correo) + '</dd>' : '') +
       '<dt>Orientación</dt><dd>' + esc(MODO[s.modalidad] || 'Sin preferencia') + (s.franja ? ' · por la ' + esc(s.franja.toLowerCase()) : '') + '</dd><dt>Le interesa</dt><dd>' + esc(cursosTxt) + '</dd>' +
       '<dt>Experiencia</dt><dd>' + esc(pf.experiencia || '—') + '</dd><dt>Ahora mismo</dt><dd>' + esc(pf.situacion || '—') + '</dd><dt>De dónde</dt><dd>' + esc(pf.procedencia || '—') + '</dd>' +
