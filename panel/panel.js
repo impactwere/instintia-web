@@ -11,7 +11,7 @@
   var MODO = { presencial: 'En la escuela', telefono: 'Por teléfono', video: 'Videollamada' };
   var CERCA = /madrid|alcala|torrejon|guadalajara|coslada|getafe|mostoles|alcorcon|fuenlabrada|leganes|henares|arganda|rivas|santos de la humosa|meco|azuqueca|toledo|segovia|cuenca|avila/;
   var vista = 'hoy', F = I.ficha();
-  var filtros = { q: '', estado: 'activas', modalidad: '', experiencia: '', situacion: '', procedencia: '', curso: '' };
+  var filtros = { q: '', estado: 'activas', modalidad: '', experiencia: '', situacion: '', procedencia: '', curso: '', origen: '' };
 
   /* ---------- Entrar ---------- */
   function huella(t) {
@@ -141,13 +141,15 @@
       '<div class="kpi"><b>' + orientadas.length + '</b><span>Orientaciones hechas</span></div>' +
       '<div class="kpi"><b>' + (orientadas.length ? Math.round(mat.length * 100 / orientadas.length) : 0) + ' %</b><span>De orientación a matrícula</span></div></div>' +
       '<div class="dos"><section class="caja"><h2>A quién llamar primero <small>las más calientes arriba</small></h2>' +
+      '<p class="leyenda"><span><i class="temp caliente"></i>Caliente: nueva, reciente y con perfil cercano al sector</span><span><i class="temp templada"></i>Templada</span><span><i class="temp fria"></i>Fría</span></p>' +
       (llamar.length ? '<div class="lista">' + llamar.map(filaSol).join('') + '</div>' : '<p class="vacio">Nadie pendiente de llamar. 🎉</p>') + '</section>' +
       '<div style="display:grid;gap:20px;align-content:start">' + (citasHoy.length ? '<section class="caja"><h2>Orientaciones de hoy</h2>' + citasHoy.sort(function (a, b) { return a.cita.hora.localeCompare(b.cita.hora); }).map(function (s) { return '<div class="cita"><time>' + esc(s.cita.hora) + '</time><div><b>' + esc(s.nombre) + '</b><small>' + esc(MODO[s.cita.modalidad] || '') + '</small></div><button class="btn peque" type="button" data-sol="' + s.id + '">Ficha</button></div>'; }).join('') + '</section>' : '') + '<section class="caja"><h2>Embudo</h2><div class="embudo">' + pasos.map(function (p) { return '<div class="embudo-fila"><span>' + p[0] + '</span><i style="width:' + Math.round(p[1] * 100 / max) + '%"></i><b>' + p[1] + '</b></div>'; }).join('') + '</div></section>' +
       '<section class="caja reparto"><h2>Perfil de quien pregunta</h2>' +
       '<div><h3>Experiencia</h3>' + chips(cuenta(function (s) { return (s.perfil || {}).experiencia; }), 'experiencia') + '</div>' +
       '<div><h3>Ahora mismo</h3>' + chips(cuenta(function (s) { return (s.perfil || {}).situacion; }), 'situacion') + '</div>' +
       '<div><h3>De dónde</h3>' + chips(cuenta(function (s) { return zona((s.perfil || {}).procedencia); }), 'procedencia') + '</div>' +
-      '<div><h3>Formación que interesa</h3>' + chips(cuenta(function (s) { var c = curso((s.intereses || [])[0]); return c ? c.corto : ''; }), 'cursoNombre') + '</div></section></div></div>';
+      '<div><h3>Formación que interesa</h3>' + chips(cuenta(function (s) { var c = curso((s.intereses || [])[0]); return c ? c.corto : ''; }), 'cursoNombre') + '</div>' +
+      '<div><h3>Por dónde llegan</h3>' + chips(cuenta(function (s) { return s.origen; }), 'origen') + '</div></section></div></div>';
   }
 
   /** Qué toca hacer con esta solicitud ahora, para que nadie se quede a medias en el embudo. */
@@ -182,6 +184,7 @@
       if (filtros.situacion && pf.situacion !== filtros.situacion) return false;
       if (filtros.procedencia && zona(pf.procedencia) !== filtros.procedencia) return false;
       if (filtros.curso && (s.intereses || []).indexOf(filtros.curso) < 0) return false;
+      if (filtros.origen && s.origen !== filtros.origen) return false;
       if (filtros.q) { var h = I.norm([s.nombre, s.telefono, s.correo, pf.procedencia, s.mensaje, s.notas].join(' ')); if (h.indexOf(I.norm(filtros.q)) < 0) return false; }
       return true;
     }).sort(function (a, b) { return new Date(b.creada) - new Date(a.creada); });
@@ -193,7 +196,7 @@
       '<label class="oculto" for="fp">De dónde</label><select id="fp" data-f="procedencia">' + opc(['Madrid y alrededores', 'Resto de España', 'Fuera de España', 'Sin decir'], filtros.procedencia, 'De cualquier sitio') + '</select>' +
       '<label class="oculto" for="fm">Modalidad</label><select id="fm" data-f="modalidad">' + opc([['presencial', 'En la escuela'], ['telefono', 'Por teléfono'], ['video', 'Videollamada']], filtros.modalidad, 'Cualquier modalidad') + '</select>' +
       '<label class="oculto" for="fc">Formación</label><select id="fc" data-f="curso">' + opc(F.cursos.map(function (c) { return [c.id, c.corto]; }), filtros.curso, 'Cualquier formación') + '</select>' +
-      '<button class="btn peque" type="button" data-limpia>Quitar filtros</button><button class="btn peque" type="button" data-csv><svg class="ico" aria-hidden="true"><use href="#i-bajar"/></svg>Excel (CSV)</button><span class="total">' + filtrada.length + ' de ' + l.length + '</span></div>' +
+      (filtros.origen ? '<span class="chip">Llegan por: ' + esc(filtros.origen) + '</span>' : '') + '<button class="btn peque" type="button" data-limpia>Quitar filtros</button><button class="btn peque" type="button" data-csv><svg class="ico" aria-hidden="true"><use href="#i-bajar"/></svg>Excel (CSV)</button><span class="total">' + filtrada.length + ' de ' + l.length + '</span></div>' +
       (filtrada.length ? '<div class="lista">' + filtrada.map(filaSol).join('') + '</div>' : '<p class="vacio">Ninguna solicitud con esos filtros.</p>');
     $('#fq').addEventListener('input', function () { filtros.q = this.value; var p = this.selectionStart; vSolicitudes(); var n = $('#fq'); n.focus(); n.setSelectionRange(p, p); });
   }
@@ -359,11 +362,11 @@
     if (b.dataset.sol) return abrirSol(b.dataset.sol);
     if (b.dataset.ir) { vista = b.dataset.ir; return pintar(); }
     if (b.dataset.filtra) {
-      filtros = { q: '', estado: '', modalidad: '', experiencia: '', situacion: '', procedencia: '', curso: '' };
+      filtros = { q: '', estado: '', modalidad: '', experiencia: '', situacion: '', procedencia: '', curso: '', origen: '' };
       if (b.dataset.filtra === 'cursoNombre') { var c = F.cursos.find(function (x) { return x.corto === b.dataset.valor; }); filtros.curso = c ? c.id : ''; } else filtros[b.dataset.filtra] = b.dataset.valor;
       vista = 'solicitudes'; return pintar();
     }
-    if (b.hasAttribute('data-limpia')) { filtros = { q: '', estado: 'activas', modalidad: '', experiencia: '', situacion: '', procedencia: '', curso: '' }; return vSolicitudes(); }
+    if (b.hasAttribute('data-limpia')) { filtros = { q: '', estado: 'activas', modalidad: '', experiencia: '', situacion: '', procedencia: '', curso: '', origen: '' }; return vSolicitudes(); }
     if (b.hasAttribute('data-csv')) return csv();
     if (b.hasAttribute('data-borra-ejemplos')) { I.guardarSolicitudes(I.solicitudes().filter(function (s) { return !s.ejemplo; })); return pintar(); }
     if (b.dataset.hecha || b.dataset.novino) {
