@@ -272,12 +272,15 @@ h1 span { color: var(--oro); }
 .f-perfil { border: 1px solid var(--linea); border-radius: var(--r); padding: 14px 16px 16px; margin: 0; }
 .f-perfil legend { font-weight: 800; padding: 0 6px; }
 .f-perfil legend small { color: var(--txt3); font-weight: 500; }
-.campo { display: grid; gap: 6px; min-width: 0; }
+.campo { display: grid; gap: 6px; min-width: 0; align-content: start; }
 .campo label { font-weight: 700; font-size: 14.5px; }
 .campo label small { color: var(--txt3); font-weight: 500; }
 .campo input, .campo select, .campo textarea { width: 100%; background: #0f130d; border: 1px solid rgba(255, 255, 255, .16); border-radius: 12px; padding: 12px 14px; color: #fff; font-size: 16px; min-height: 48px; }
 .campo input:focus, .campo select:focus, .campo textarea:focus { outline: 0; border-color: var(--oro); box-shadow: 0 0 0 3px rgba(234, 184, 67, .25); }
-.campo [aria-invalid="true"] { border-color: #ff8a7a; }
+.campo [aria-invalid="true"], .campo [aria-invalid="true"]:focus { border-color: #ff8a7a; box-shadow: 0 0 0 3px rgba(255, 138, 122, .16); }
+.campo [aria-invalid="true"]:focus-visible { outline-color: #ff8a7a; }
+.f-aviso { margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; color: #ffb3a8; display: flex; gap: 6px; }
+.f-aviso::before { content: "!"; flex: none; width: 17px; height: 17px; border-radius: 50%; background: #ff8a7a; color: #1a0f0d; font-weight: 800; font-size: 12px; display: grid; place-items: center; margin-top: 1px; }
 .acepto { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--txt2); }
 .acepto input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--oro); flex: none; }
 .f-error { margin: 0; color: #ffb4a8; font-weight: 700; }

@@ -171,7 +171,7 @@
     e.preventDefault();
     var nombre = $('#tNombre').value.trim(), tel = $('#tTel').value.trim();
     var err = validar(nombre, tel, $('#tAcepto').checked, { nombre: $('#tNombre'), tel: $('#tTel') }) || validarPerfil({ situacion: $('#tSit'), procedencia: $('#tDe') });
-    if (err) { $('#tError').textContent = err; $('#tError').hidden = false; return; }
+    if (err) { mostrarError($('#testForm'), $('#tError'), err); return; }
     var recos = $('#testCaja')._recos || [];
     var s = I.nuevaSolicitud({
       origen: 'Test de orientación', nombre: nombre, telefono: tel, modalidad: $('#tModo').value,
@@ -191,6 +191,17 @@
     if (tel.replace(/\D/g, '').length < 9) { campos.tel.setAttribute('aria-invalid', 'true'); campos.tel.focus(); return 'Revisa el teléfono: necesitamos 9 cifras para llamarte o escribirte.'; }
     if (!acepto) return 'Marca la casilla para que podamos usar tus datos solo para orientarte.';
     return '';
+  }
+  /** Enseña el error junto al campo que falla (o abajo, si no es de un campo) y lo quita al corregirlo. */
+  function mostrarError(form, er, msg) {
+    form.querySelectorAll('.f-aviso').forEach(function (x) { x.remove(); });
+    var campo = form.querySelector('[aria-invalid="true"]');
+    if (!campo) { er.textContent = msg; er.hidden = false; return; }
+    er.hidden = true;
+    var av = document.createElement('p'); av.className = 'f-aviso'; av.id = campo.id + '-aviso'; av.setAttribute('role', 'alert'); av.textContent = msg;
+    campo.insertAdjacentElement('afterend', av); campo.setAttribute('aria-describedby', av.id);
+    campo.addEventListener('input', function quitar() { av.remove(); campo.removeAttribute('aria-invalid'); campo.removeAttribute('aria-describedby'); campo.removeEventListener('input', quitar); campo.removeEventListener('change', quitar); });
+    campo.addEventListener('change', function quitar2() { if (campo.value.trim()) { av.remove(); campo.removeAttribute('aria-invalid'); campo.removeAttribute('aria-describedby'); campo.removeEventListener('change', quitar2); } });
   }
   function validarPerfil(campos) {
     var falta = Object.keys(campos).find(function (k) { campos[k].removeAttribute('aria-invalid'); return !campos[k].value.trim(); });
@@ -227,8 +238,8 @@
     var nombre = $('#fNombre').value.trim(), tel = $('#fTel').value.trim();
     var err = validar(nombre, tel, $('#fAcepto').checked, { nombre: $('#fNombre'), tel: $('#fTel') });
     if (!err) err = validarPerfil({ experiencia: $('#fExp'), situacion: $('#fSit'), procedencia: $('#fDe') });
-    if (err) { er.textContent = err; er.hidden = false; return; }
-    er.hidden = true;
+    if (err) { mostrarError($('#form'), er, err); return; }
+    er.hidden = true; $('#form').querySelectorAll('.f-aviso').forEach(function (x) { x.remove(); });
     bt.disabled = true; bt.textContent = 'Enviando…';
     try {
       var modo = ($('input[name="modalidad"]:checked') || {}).value || 'telefono';
