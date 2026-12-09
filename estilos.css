@@ -23,6 +23,7 @@ button { cursor: pointer; }
 .saltar { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--oro); color: #111; padding: 10px 16px; border-radius: 10px; font-weight: 700; }
 .saltar:focus { top: 12px; }
 :focus-visible { outline: 3px solid var(--oro2); outline-offset: 3px; border-radius: 6px; }
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
 
 /* ---------- Botones ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 24px; border-radius: 12px; border: 2px solid transparent; font-weight: 700; font-size: 16px; text-decoration: none; transition: transform .18s, background .18s, border-color .18s, color .18s; }
