@@ -53,9 +53,10 @@ main { overflow-x: clip; }
 .buscador:focus-within { border-color: var(--oro); }
 .buscador input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; padding: 8px 0; color: #fff; font-size: 15px; }
 .buscador input::placeholder { color: var(--txt3); }
+.buscador input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-right: 6px; cursor: pointer; background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 6l12 12M18 6L6 18%27 stroke=%27%23c2c5b5%27 stroke-width=%272.4%27 stroke-linecap=%27round%27/%3E%3C/svg%3E") center / 14px no-repeat; }
 .buscador button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--oro); color: #15110a; display: grid; place-items: center; }
 .busca-res { position: absolute; left: 0; right: 0; top: calc(100% + 8px); background: var(--caja); border: 1px solid var(--linea); border-radius: var(--r); box-shadow: var(--sombra); padding: 6px; max-height: 60vh; overflow: auto; }
-.busca-res button { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; background: none; border: 0; padding: 8px; border-radius: 10px; color: #fff; }
+.busca-res button { width: 100%; height: auto; min-height: 52px; line-height: 1.3; display: flex; gap: 12px; align-items: center; text-align: left; background: none; border: 0; padding: 8px; border-radius: 10px; color: #fff; }
 .busca-res button:hover, .busca-res button:focus-visible { background: var(--caja2); }
 .busca-res img, .busca-res .sin-foto { width: 52px; height: 40px; object-fit: cover; border-radius: 8px; flex: none; }
 .busca-res small { display: block; color: var(--txt3); font-size: 12.5px; }
@@ -65,6 +66,7 @@ main { overflow-x: clip; }
 .btn-cab.fantasma { border: 1px solid rgba(255, 255, 255, .25); color: #fff; }
 .btn-cab.fantasma:hover { border-color: var(--oro); }
 .btn-cab.oro { background: var(--oro); color: #15110a; }
+.lupa-movil { display: none; }
 .btn-cab.oro em { font-style: normal; background: #15110a; color: var(--oro); border-radius: 999px; padding: 1px 8px; margin-left: 2px; font-size: 13px; }
 .cab-2 { border-top: 1px solid var(--linea); }
 .nav-riel { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 8px 0; }
@@ -387,6 +389,10 @@ h1 span { color: var(--oro); }
   .marca img { width: 40px; height: 40px; }
   .marca b { font-size: 26px; }
   .buscador { display: none; }
+  .lupa-movil { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border: 1px solid rgba(255, 255, 255, .25); background: none; color: #fff; }
+  body.busca-movil .buscador { display: flex; max-width: none; margin: 0; }
+  body.busca-movil .marca, body.busca-movil .btn-cab.oro { display: none; }
+  body.busca-movil .lupa-movil { border-color: var(--oro); color: var(--oro); }
   .btn-cab.fantasma { display: none; }
   .cab-acc { margin-left: auto; }
   .btn-cab.oro { min-height: 42px; padding: 8px 14px; font-size: 14px; }

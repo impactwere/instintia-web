@@ -95,6 +95,19 @@
   });
   document.addEventListener('click', function (e) { if (!e.target.closest('#buscador')) res.hidden = true; });
 
+  /* Móvil: la lupa abre el buscador a todo el ancho de la cabecera (✕ o Escape lo cierran). */
+  var abreBusca = $('#buscaAbre');
+  function buscaMovil(abrir) {
+    document.body.classList.toggle('busca-movil', abrir);
+    abreBusca.setAttribute('aria-expanded', String(abrir));
+    abreBusca.setAttribute('aria-label', abrir ? 'Cerrar el buscador' : 'Buscar una formación');
+    abreBusca.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-' + (abrir ? 'cerrar' : 'lupa') + '"/></svg>';
+    if (abrir) busca.focus(); else { res.hidden = true; abreBusca.focus(); }
+  }
+  abreBusca.addEventListener('click', function () { buscaMovil(!document.body.classList.contains('busca-movil')); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('busca-movil')) buscaMovil(false); });
+  $('#buscaRes').addEventListener('click', function () { if (document.body.classList.contains('busca-movil')) { document.body.classList.remove('busca-movil'); abreBusca.setAttribute('aria-expanded', 'false'); abreBusca.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-lupa"/></svg>'; abreBusca.setAttribute('aria-label', 'Buscar una formación'); } });
+
   /* ---------- Test de orientación ---------- */
   var PREG = [
     { q: '¿Con qué te ves trabajando?', k: 'area', ops: [
