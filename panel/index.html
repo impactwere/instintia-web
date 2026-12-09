@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de orientación · Instintia</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0e0a">
+<link rel="icon" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-telefono" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 3.5h3.5l1.6 4.3-2.3 1.5a11 11 0 0 0 6.9 6.9l1.5-2.3 4.3 1.6V19a1.6 1.6 0 0 1-1.7 1.6A16.7 16.7 0 0 1 3.4 5.2 1.6 1.6 0 0 1 5 3.5z"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm4.52 11.99c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74 1.47.64 2.05.69 2.78.58.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="i-bajar" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
+</svg>
+
+<section class="entrar" id="entrar">
+  <form class="entrar-caja" id="entrarForm">
+    <img src="../img/anagrama.png" alt="" width="72" height="72">
+    <h1>Panel de orientación</h1>
+    <p>Instintia · solicitudes, orientaciones y convocatorias</p>
+    <label for="clave">Contraseña</label>
+    <input id="clave" type="password" autocomplete="current-password" required>
+    <p class="err" id="entrarErr" role="alert" hidden>Contraseña incorrecta.</p>
+    <button class="btn oro" type="submit">Entrar</button>
+    <p class="demo-nota">Demostración de ImpactWere: los datos se guardan en este navegador. La versión real lleva servidor, contraseña propia y verificación en dos pasos.</p>
+  </form>
+</section>
+
+<div class="app" id="app" hidden>
+  <aside class="lado">
+    <a class="lado-marca" href="../" target="_blank" rel="noopener"><img src="../img/anagrama.png" alt="" width="40" height="40"><span><b>Instintia</b><small>Panel de orientación</small></span></a>
+    <nav class="pest" id="pest" aria-label="Secciones del panel">
+      <button data-v="hoy" aria-current="page">Hoy</button>
+      <button data-v="solicitudes">Solicitudes <span class="cuenta" id="cNuevas"></span></button>
+      <button data-v="agenda">Agenda</button>
+      <button data-v="convocatorias">Convocatorias</button>
+      <button data-v="formaciones">Formaciones</button>
+      <button data-v="preguntas">Preguntas <span class="cuenta" id="cPreg"></span></button>
+      <button data-v="ajustes">Ajustes</button>
+    </nav>
+    <a class="lado-web" href="../" target="_blank" rel="noopener">Ver la web</a>
+    <button class="lado-salir" id="salir" type="button">Salir</button>
+  </aside>
+  <main class="vista" id="vista" tabindex="-1"></main>
+</div>
+
+<aside class="cajon" id="cajon" aria-label="Ficha de la solicitud" hidden></aside>
+<div class="velo" id="velo" hidden></div>
+<p class="aviso" id="aviso" role="status" hidden></p>
+
+<script src="../ficha.js"></script>
+<script src="../datos.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>
