@@ -158,13 +158,20 @@ textarea { min-height: 80px; resize: vertical; }
   .lado-marca { border: 0; padding: 0 6px 0 0; }
   .lado-marca span, .lado-web { display: none; }
   .pest { display: flex; gap: 4px; }
-  .pest button { white-space: nowrap; }
+  .pest button { white-space: nowrap; gap: 6px; }
   .lado-salir { margin-left: auto; white-space: nowrap; }
   .vista { padding: 20px 16px 60px; }
   .kpis { grid-template-columns: 1fr 1fr; }
   .dos { grid-template-columns: 1fr; }
   .sol { grid-template-columns: 12px 1fr auto; }
   .sol-p, .sol .sol-f { display: none; }
+  .filtros { display: grid; grid-template-columns: 1fr 1fr; }
+  .filtros input, .filtros select { max-width: none; min-width: 0; width: 100%; }
+  .filtros input { grid-column: 1 / -1; }
+  .filtros .total { grid-column: 1 / -1; margin: 0; }
+  .cita { grid-template-columns: 64px 1fr; }
+  .cita > .acciones { grid-column: 1 / -1; }
+  .cita > .acciones .btn { flex: 1; justify-content: center; }
   .cita-form { grid-template-columns: 1fr 1fr; }
   .tabla thead { display: none; }
   .tabla tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
