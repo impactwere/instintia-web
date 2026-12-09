@@ -188,6 +188,13 @@ console.log('4. Lo delicado');
   const { res } = charla(['¿cuándo empieza?', 'ahora no', '__ahorano', '¿hay prácticas?', '¿es oficial?']);
   ok(res.length === 5, 'tras «ahora no» sigue conversando');
 }
+{
+  const pasos = ['__orienta:video', '__perfil:experiencia:Voluntariado o prácticas', '__perfil:situacion:Estudia', 'Valencia', 'Lucía', '600 000 099'];
+  const { ultimo } = charla([...pasos, 'por las tardes']);
+  ok(/Por la tarde/.test(ultimo.txt), '«por las tardes» (en plural) cierra la franja');
+  const { ultimo: u2 } = charla([...pasos, 'mejor mañanas']);
+  ok(/Por la mañana/.test(u2.txt), '«mejor mañanas» cierra la franja');
+}
 
 console.log(`\n${total - fallos}/${total} comprobaciones correctas`);
 process.exit(fallos ? 1 : 0);

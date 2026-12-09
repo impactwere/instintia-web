@@ -295,7 +295,7 @@
         }
         if (st.paso === 'telefono' && !d2.telefono) return { m: ['No me cuadra ese número 🤔 Escríbelo con sus 9 cifras, por ejemplo 600 123 456.'], s: [] };
         if (st.paso === 'franja' && !d2.franja) {
-          if (/\bmanana\b/.test(t)) d2.franja = 'Mañana'; else if (/\btarde\b/.test(t)) d2.franja = 'Tarde'; else if (/\b(igual|cualquier|cuando sea|me da)\b/.test(t)) d2.franja = 'Me da igual';
+          if (/\bmananas?\b/.test(t)) d2.franja = 'Mañana'; else if (/\btardes?\b/.test(t)) d2.franja = 'Tarde'; else if (/\b(igual|cualquier|cuando sea|me da)\b/.test(t)) d2.franja = 'Me da igual';
           else return { m: ['¿Por la mañana, por la tarde o te da igual?'], s: siguientePaso(F, st).s };
         }
         if (st.paso === 'confirmar') {
