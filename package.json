@@ -1,0 +1,14 @@
+{
+  "name": "instintia-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Demostración del asistente de WhatsApp de Instintia y su panel, con el motor del bot funcionando en el navegador",
+  "scripts": {
+    "construir": "node fuente/construir.mjs",
+    "ver": "python -m http.server 8931"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

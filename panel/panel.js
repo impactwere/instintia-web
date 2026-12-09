@@ -1,402 +1,479 @@
-/* Panel de orientación de Instintia: de cada solicitud a la matrícula.
-   DEMOSTRACIÓN: datos en este navegador y contraseña de muestra (ver LEEME). La versión real usa servidor y dos pasos. */
-(function () {
-  'use strict';
-  var I = window.Instintia, esc = I.esc;
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var HUELLA = 'adfc45720c14a19e6981162b8f7f1652a36be458d18dbe9d65bb89a10c609c21';
-  var ESTADOS = [['nueva', 'Nueva'], ['contactada', 'Contactada'], ['cita', 'Orientación agendada'], ['orientada', 'Orientada'], ['matriculada', 'Matriculada'], ['descartada', 'No sigue']];
-  var ENOMBRE = {}; ESTADOS.forEach(function (e) { ENOMBRE[e[0]] = e[1]; });
-  var MODO = { presencial: 'En la escuela', telefono: 'Por teléfono', video: 'Videollamada' };
-  var CERCA = /madrid|alcala|torrejon|guadalajara|coslada|getafe|mostoles|alcorcon|fuenlabrada|leganes|henares|arganda|rivas|santos de la humosa|meco|azuqueca|toledo|segovia|cuenca|avila/;
-  var vista = 'hoy', F = I.ficha();
-  var filtros = { q: '', estado: 'activas', modalidad: '', experiencia: '', situacion: '', procedencia: '', curso: '', origen: '' };
+/* Panel del asistente de WhatsApp de Instintia.
+   Funciona igual con el servidor del bot (API /api/...) que en la demo publicada (window.INSTINTIA_API: el mismo motor
+   corriendo en el navegador). Forma de trabajar del portal de AJ7: pestañas con icono y color, «Hoy» con lo que hay que
+   hacer, y en cada sección qué es y «¿Cómo se usa?». */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (s) => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/_([^_\n]+)_/g, '<i>$1</i>');
+  const hora = (ts) => new Date(ts).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  const mayus = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+  const deISO = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+  const diaLargo = (iso) => mayus(deISO(iso).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }));
+  const diaCorto = (iso) => mayus(deISO(iso).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })).replace('.', '');
+  const isoDe = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const hace = (ts) => { if (!ts) return ''; const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? 'ahora' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : m < 2880 ? 'ayer' : `hace ${Math.round(m / 1440)} días`; };
+  const telBonito = (t) => (/^34\d{9}$/.test(t) ? `+34 ${t.slice(2, 5)} ${t.slice(5, 8)} ${t.slice(8)}` : `+${t}`);
+  const iniciales = (n) => String(n || '?').replace(/\(.*?\)/g, '').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || '?';
+  const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 
-  /* ---------- Entrar ---------- */
-  function huella(t) {
-    if (!window.crypto || !crypto.subtle) return Promise.resolve('');
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode('instintia:' + t)).then(function (b) {
-      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  // ---------------------------------------------------------------- iconos (trazo, 24×24)
+  const SV = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICO = {
+    hoy: SV('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+    agenda: SV('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    interesados: SV('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>'),
+    conversaciones: SV('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/>'),
+    formaciones: SV('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>'),
+    asistente: SV('<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/>'),
+    cifras: SV('<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'),
+    actividad: SV('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'),
+    presencial: SV('<path d="M3 21h18M5 21V8l7-5 7 5v13M10 21v-6h4v6"/>'),
+    telefono: SV('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
+    video: SV('<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>'),
+    persona: SV('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'),
+    pregunta: SV('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>'),
+    enviar: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg>',
+  };
+  const SECCIONES = [
+    ['hoy', 'Hoy', '#eab843'], ['agenda', 'Agenda', '#5aa7f0'], ['interesados', 'Interesados', '#f472b6'], ['conversaciones', 'Conversaciones', '#25d366'],
+    ['formaciones', 'Formaciones', '#a3d65c'], ['asistente', 'Asistente', '#a78bfa'], ['cifras', 'Estadísticas', '#22d3ee'], ['actividad', 'Actividad', '#94a3b8'],
+  ];
+  const DESC = {
+    hoy: 'Lo que hay que hacer hoy, de un vistazo.',
+    agenda: 'Las orientaciones que ha cerrado el asistente, día a día, con el perfil de cada persona.',
+    interesados: 'Cada persona que ha escrito: qué le interesa, su perfil y en qué punto está.',
+    conversaciones: 'Los chats de WhatsApp. El asistente contesta solo; cuando alguien pide una persona, aparece aquí.',
+    formaciones: 'El catálogo que conoce el asistente. Pon fechas y plazas y las dirá al momento.',
+    asistente: 'Lo que no supo contestar, las respuestas que le enseñas, las novedades y la pausa.',
+    cifras: 'Cuántos escriben, cuántos llegan a la orientación y qué perfil tienen.',
+    actividad: 'Todo lo que pasa, con su hora y quién lo hizo.',
+  };
+  const GUIA = {
+    hoy: ['Arriba, las cifras del día. Pulsa una para ir a su sección.', '«Para hacer ahora» son las cosas que esperan algo de ti: personas que piden hablar con alguien, orientaciones pasadas sin marcar y recordatorios de mañana.', 'A la derecha, las orientaciones de hoy. Al terminar cada una, pulsa «Atendida» o «No vino».'],
+    agenda: ['Elige un día arriba. Cada orientación trae cómo es (en la escuela, por teléfono o por videollamada) y el perfil que contó la persona.', '«Chat» abre su conversación. «Cancelar» le avisa por WhatsApp.', 'Si un día no hay orientación (festivo, formación del equipo), márcalo en «Días sin orientación»: el asistente deja de dar huecos ese día.', 'La víspera, envía los recordatorios desde «Recordatorios de mañana».'],
+    interesados: ['Aquí sale todo el que escribe, aunque no haya pedido cita: así sabes a quién volver a llamar.', 'Filtra por en qué punto está (solo ha escrito, con cita, orientado) o por su perfil.', 'Pulsa una persona para ver su conversación.'],
+    conversaciones: ['La lista de la izquierda son los chats; el punto naranja es que esa persona espera a alguien del equipo.', 'Para contestar tú, escribe abajo: el asistente se calla en ese chat hasta que pulses «Devolver al asistente».', 'En la demostración, «Escribo como el interesado» te deja probar el asistente como si fueras un futuro alumno.'],
+    formaciones: ['Cuando abráis una convocatoria, escribe la fecha de inicio, el plazo y las plazas y pulsa «Guardar». El asistente lo dice al momento.', 'Si lo dejas vacío, el asistente dice que las fechas las da el equipo de orientación (nunca se inventa nada).', 'Con «El asistente lo ofrece» quitas un curso del catálogo sin borrarlo.'],
+    asistente: ['«Preguntas sin respuesta»: lo que el asistente no supo contestar. Pulsa «Enseñar respuesta» y escribe qué debe decir.', '«Pausar el asistente»: todas las conversaciones pasan a una persona (por ejemplo, en vacaciones del equipo).', '«Novedades»: un aviso que el asistente da al saludar (jornada de puertas abiertas, nueva convocatoria…).'],
+    cifras: ['El embudo: de cuántas personas escriben, cuántas cuentan su perfil, piden orientación y llegan a hacerla.', 'Abajo, el perfil de quien escribe y las formaciones que más interesan.', 'El mapa de calor enseña cuándo escribe la gente: lo que llega fuera de horario lo atiende el asistente.'],
+    actividad: ['Cada cambio queda apuntado con su hora y quién lo hizo (escribe tu nombre arriba, en «Soy»).', 'Filtra por tipo o busca una persona.'],
+  };
+
+  // ---------------------------------------------------------------- estado del panel
+  const LOCAL = window.INSTINTIA_API || null; // demo publicada: el motor del bot corre en el navegador
+  let datos = null; let pest = new URLSearchParams(location.hash.slice(1)).get('p') || localStorage.getItem('instintia:pest') || 'hoy';
+  if (!SECCIONES.some(([id]) => id === pest)) pest = 'hoy';
+  let telSel = ''; let modoSim = true; let huella = ''; let diaSel = ''; let fInt = 'todos'; let qInt = ''; let fExp = ''; let fSit = ''; let fLog = 'todo'; let qLog = ''; let qChat = ''; let recordatorios = null;
+  const borradores = {}; // textos a medio escribir en el chat, por teléfono
+  const guiaAbierta = {};
+
+  async function api(ruta, cuerpo) {
+    const quien = $('soy').value.trim();
+    if (LOCAL) { const r = await LOCAL(ruta, cuerpo, quien); if (r && r.error) throw new Error(r.error); return r; }
+    const r = await fetch(ruta, cuerpo === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Quien': encodeURIComponent(quien) }, body: JSON.stringify(cuerpo) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
+    return j;
+  }
+  const toast = (t, mal = false) => { const el = $('toast'); el.textContent = t; el.className = mal ? 'ver mal' : 'ver'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.className = ''; }, 3800); };
+  /** Pregunta de sí/no con el aspecto del panel (en vez de la ventana del navegador). */
+  function pregunta(titulo, texto, ok = 'Aceptar', peligro = false) {
+    return new Promise((res) => {
+      const d = document.createElement('dialog'); d.className = 'pide';
+      d.innerHTML = `<form method="dialog"><h3>${esc(titulo)}</h3>${texto ? `<p>${esc(texto)}</p>` : ''}<div class="b"><button class="btn" value="no" type="button" data-no>Cancelar</button><button class="btn ${peligro ? 'mal' : 'p'}" value="si">${esc(ok)}</button></div></form>`;
+      document.body.append(d);
+      const fin = (v) => { d.close(); d.remove(); res(v); };
+      d.querySelector('[data-no]').onclick = () => fin(false);
+      d.addEventListener('cancel', (e) => { e.preventDefault(); fin(false); });
+      d.querySelector('form').onsubmit = (e) => { e.preventDefault(); fin(true); };
+      d.showModal(); d.querySelector('.btn.p,.btn.mal').focus();
     });
   }
-  function abrirApp() { $('#entrar').hidden = true; $('#app').hidden = false; sembrar(); pintar(); }
-  $('#verClave').addEventListener('click', function () {
-    var ver = $('#clave').type === 'password';
-    $('#clave').type = ver ? 'text' : 'password';
-    this.textContent = ver ? 'Ocultar' : 'Ver'; this.setAttribute('aria-pressed', String(ver));
-    this.setAttribute('aria-label', ver ? 'Ocultar la contraseña' : 'Mostrar la contraseña'); $('#clave').focus();
+
+  // ---------------------------------------------------------------- ayudas de datos
+  const serv = (id) => datos.servicios.find((s) => s.id === id) || { id, nombre: id };
+  const MOD = { presencial: 'En la escuela', telefono: 'Por teléfono', video: 'Por videollamada' };
+  const modalidad = (sid) => `<span class="mod">${ICO[sid] || ''}${esc(MOD[sid] || serv(sid).nombre)}</span>`;
+  const perfilChips = (p = {}, interes = '') => {
+    const v = (x) => x && x !== 'No lo dice';
+    const l = [v(p.experiencia) && `<span class="etq">${esc(p.experiencia)}</span>`, v(p.situacion) && `<span class="etq">${esc(p.situacion)}</span>`, v(p.procedencia) && `<span class="etq azul">📍 ${esc(p.procedencia)}</span>`, (interes || p.interes) && `<span class="etq oro">🎓 ${esc(interes || p.interes)}</span>`].filter(Boolean);
+    return l.length ? `<div class="perf">${l.join('')}</div>` : '';
+  };
+  const FASE = { conversa: ['Solo ha escrito', 'aviso'], cita: ['Orientación pedida', 'azul'], orientado: ['Orientado', 'bien'], no_vino: ['No vino', 'mal'] };
+  const fase = (f) => { const [t, c] = FASE[f] || FASE.conversa; return `<span class="etq ${c}">${t}</span>`; };
+  const hoyISO = () => datos.hoy;
+  const citasDe = (iso) => datos.reservas.filter((r) => r.fecha === iso && r.estado !== 'cancelada').sort((a, b) => a.hora.localeCompare(b.hora));
+  const pasadaSinMarcar = (r) => r.estado === 'confirmada' && r.fecha === hoyISO() && new Date(`${r.fecha}T${r.hora}:00`).getTime() + (r.duracion || 30) * 60000 < Date.now();
+  const avisosAbiertos = () => datos.avisos.filter((a) => !a.resuelto);
+  const tareas = () => {
+    const l = [];
+    for (const a of avisosAbiertos()) l.push({ tipo: 'aviso', a });
+    for (const r of datos.reservas.filter(pasadaSinMarcar)) l.push({ tipo: 'marcar', r });
+    if (recordatorios?.lista?.some((x) => !x.enviado)) l.push({ tipo: 'recordatorios', n: recordatorios.lista.filter((x) => !x.enviado).length });
+    return l;
+  };
+  const cuenta = {
+    hoy: () => tareas().length,
+    agenda: () => citasDe(hoyISO()).filter((r) => r.estado === 'confirmada').length,
+    interesados: () => datos.interesados.filter((i) => i.fase === 'conversa' && Date.now() - i.ultimo < 7 * 864e5).length,
+    conversaciones: () => -datos.derivados.length,
+    formaciones: () => 0,
+    asistente: () => datos.sinEntender.length,
+    cifras: () => 0, actividad: () => 0,
+  };
+
+  // ---------------------------------------------------------------- pestañas y cabecera
+  function pintarPestanas() {
+    $('pest').innerHTML = SECCIONES.map(([id, nom, c]) => {
+      let n = cuenta[id](); const mal = n < 0; n = Math.abs(n);
+      return `<button role="tab" type="button" id="t-${id}" data-p="${id}" style="--c:${c}" aria-selected="${pest === id}" aria-controls="cont"><span class="ico">${ICO[id]}</span>${nom}${n ? `<span class="n${mal ? ' mal' : ''}" aria-label="${n} pendientes">${n}</span>` : ''}</button>`;
+    }).join('');
+  }
+  function pintarCabecera() {
+    const c = (SECCIONES.find(([id]) => id === pest) || SECCIONES[0])[2];
+    document.documentElement.style.setProperty('--sec', c);
+    const nom = (SECCIONES.find(([id]) => id === pest) || SECCIONES[0])[1];
+    $('sec').innerHTML = `<div class="sec"><div><h2>${esc(nom)}</h2><p>${esc(DESC[pest])}</p></div></div><details class="guia" ${guiaAbierta[pest] ? 'open' : ''}><summary>¿Cómo se usa?</summary><ol>${GUIA[pest].map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details>`;
+    $('sec').querySelector('details').addEventListener('toggle', (e) => { guiaAbierta[pest] = e.target.open; });
+    const eb = $('estadoBot');
+    eb.className = `chip${datos.botPausado ? ' pausa' : ''}`; eb.querySelector('span').textContent = datos.botPausado ? 'Asistente en pausa' : `Asistente activo${datos.whatsappReal ? ' · WhatsApp' : ''}`;
+    const ee = $('estadoEquipo'); ee.className = `chip${datos.apertura.abierto ? '' : ' cerrado'}`;
+    ee.querySelector('span').textContent = datos.apertura.abierto ? 'Orientadores disponibles' : 'Orientadores fuera de horario'; ee.title = datos.apertura.texto;
+    $('chipDemo').hidden = !datos.demo; $('reiniciar').hidden = !datos.demo;
+  }
+
+  // ---------------------------------------------------------------- HOY
+  function saludo() { const h = new Date().getHours(); return h < 14 ? 'Buenos días.' : h < 21 ? 'Buenas tardes.' : 'Buenas noches.'; }
+  function kpi(c, ico, num, txt, ir) { return `<button class="kpi" type="button" style="--c:${c}" data-ir="${ir}"><span class="ico">${ico}</span><span><b>${num}</b><span>${esc(txt)}</span></span></button>`; }
+  function filaCita(r, conFecha = false) {
+    const acc = r.estado === 'confirmada'
+      ? `<button class="btn bien chico" data-a="atendida" data-id="${esc(r.id)}">Atendida</button><button class="btn chico" data-a="no_vino" data-id="${esc(r.id)}">No vino</button>${conFecha ? `<button class="btn mal chico" data-a="cancelar" data-id="${esc(r.id)}">Cancelar</button>` : ''}`
+      : `<span class="etq ${r.estado === 'atendida' ? 'bien' : 'mal'}">${r.estado === 'atendida' ? 'Atendida' : 'No vino'}</span>`;
+    const inter = datos.interesados.find((i) => i.tel === r.tel);
+    return `<article class="cita ${esc(r.estado)}"><div class="hora">${esc(r.hora)}<small>${r.duracion || 30} min</small></div>
+      <div><b>${esc(r.nombre)}</b> · ${modalidad(r.servicio)}${pasadaSinMarcar(r) ? ' <span class="etq aviso">¿Se atendió?</span>' : ''}${perfilChips(r.perfil || inter?.perfil, r.perfil?.interes || inter?.interes)}</div>
+      <div class="acc">${acc}<button class="btn chico" data-chat="${esc(r.tel)}">Chat</button></div></article>`;
+  }
+  function vistaHoy() {
+    const t = tareas(); const hoy = citasDe(hoyISO());
+    const nuevos = datos.interesados.filter((i) => i.alta && Date.now() - i.alta < 7 * 864e5).length;
+    const tarea = (x) => {
+      if (x.tipo === 'aviso') {
+        const a = x.a; const queja = a.tipo === 'queja'; const quien = a.nombre && a.nombre !== 'Número nuevo' ? a.nombre : telBonito(a.tel || '');
+        return `<div class="tarea" style="--c:${queja ? 'var(--mal)' : 'var(--aviso)'}"><div class="t"><b>${queja ? 'Queja: contestar' : a.tipo === 'cierre' ? 'Día sin orientación con citas' : a.tipo === 'envio' ? 'Mensaje sin entregar' : `${esc(quien)} quiere hablar con alguien`}</b><p>${esc(a.texto.split('\n')[0].slice(0, 200))} · ${hace(a.ts)}${a.responsable ? ` · lo lleva ${esc(a.responsable)}` : ''}</p></div>
+          <div class="acc">${a.tel ? `<button class="btn p chico" data-chat="${esc(a.tel)}">Contestar</button>` : ''}<button class="btn chico" data-resolver="${esc(a.id)}">Hecho</button></div></div>`;
+      }
+      if (x.tipo === 'marcar') return `<div class="tarea" style="--c:var(--oro)"><div class="t"><b>¿Se atendió a ${esc(x.r.nombre)}?</b><p>Orientación de las ${esc(x.r.hora)} · ${esc(MOD[x.r.servicio] || '')}</p></div><div class="acc"><button class="btn bien chico" data-a="atendida" data-id="${esc(x.r.id)}">Atendida</button><button class="btn chico" data-a="no_vino" data-id="${esc(x.r.id)}">No vino</button></div></div>`;
+      return `<div class="tarea" style="--c:#5aa7f0"><div class="t"><b>Recordatorios de mañana</b><p>${plural(x.n, 'persona tiene', 'personas tienen')} orientación mañana y aún no se les ha recordado.</p></div><div class="acc"><button class="btn p chico" data-ir="agenda" data-recordar>Revisar y enviar</button></div></div>`;
+    };
+    return `<p class="hola"><b>${saludo()}</b> ${t.length ? `Tienes ${plural(t.length, 'cosa', 'cosas')} por hacer.` : 'Todo al día: el asistente se encarga del resto.'}</p>
+      <div class="kpis">
+        ${kpi('#eab843', ICO.hoy, hoy.length, `Orientaciones hoy${hoy.length ? ` · ${hoy.filter((r) => r.estado !== 'confirmada').length} hechas` : ''}`, 'agenda')}
+        ${kpi('#f472b6', ICO.interesados, nuevos, 'Interesados nuevos esta semana', 'interesados')}
+        ${kpi('#f0a73c', ICO.persona, datos.derivados.length, 'Esperan a una persona', 'conversaciones')}
+        ${kpi('#a78bfa', ICO.pregunta, datos.sinEntender.length, 'Preguntas sin respuesta', 'asistente')}
+      </div>
+      <div class="dos ancha">
+        <div class="caja"><h3>Para hacer ahora <span class="cuenta">${t.length}</span></h3>${t.length ? t.map(tarea).join('') : '<div class="vacio"><b>Nada pendiente</b>Cuando alguien pida hablar con una persona, aparecerá aquí.</div>'}</div>
+        <div class="caja"><h3>Orientaciones de hoy <small>${esc(diaLargo(hoyISO()))}</small></h3>${hoy.length ? hoy.map((r) => filaCita(r)).join('') : '<div class="vacio"><b>Hoy no hay orientaciones</b>Las que cierre el asistente aparecerán aquí.</div>'}</div>
+      </div>`;
+  }
+
+  // ---------------------------------------------------------------- AGENDA
+  function vistaAgenda() {
+    if (!diaSel || !datos.dias.some((d) => d.fecha === diaSel)) diaSel = hoyISO();
+    const dias = datos.dias.map((d) => { const n = citasDe(d.fecha).length; return `<button type="button" data-dia="${d.fecha}" aria-pressed="${d.fecha === diaSel}" class="${d.cerrado || !d.tramos.length ? 'cerrado' : ''}"><b>${esc(d.fecha === hoyISO() ? 'Hoy' : diaCorto(d.fecha))}</b><small>${d.cerrado ? 'sin orientación' : !d.tramos.length ? 'cerrado' : plural(n, 'cita', 'citas')}</small></button>`; }).join('');
+    const l = citasDe(diaSel); const dia = datos.dias.find((d) => d.fecha === diaSel);
+    const rec = recordatorios;
+    return `<div class="dias" role="group" aria-label="Elegir día">${dias}</div>
+      <div class="dos ancha">
+        <div class="caja"><h3>${esc(diaLargo(diaSel))} <span class="cuenta">${l.length}</span></h3>
+          ${dia?.cerrado ? `<p class="nota">Día sin orientación${esc(datos.cierres.find((c) => c.fecha === diaSel)?.motivo ? `: ${datos.cierres.find((c) => c.fecha === diaSel).motivo}` : '')}.</p>` : dia?.tramos?.length ? `<p class="nota">Horario de orientación: ${dia.tramos.map(([a, b]) => `${a}-${b}`).join(' y ')}</p>` : ''}
+          ${l.length ? l.map((r) => filaCita(r, true)).join('') : '<div class="vacio"><b>Sin orientaciones este día</b>El asistente ofrece los huecos libres a quien escribe.</div>'}</div>
+        <div>
+          <div class="caja"><h3>Recordatorios de mañana</h3>
+            ${!rec ? '<p class="nota">Cargando…</p>' : !rec.lista.length ? '<p class="nota">Mañana no hay orientaciones.</p>' : `<p class="nota">Revisa la lista y envíalos: a cada persona le llega un WhatsApp con su hora y botones para confirmar o cancelar.</p>
+              ${rec.lista.map((x) => `<label class="tarea" style="--c:#5aa7f0"><span class="t"><b>${esc(x.hora)} · ${esc(x.nombre)}</b><p>${esc(x.servicio)}${x.enviado ? ` · enviado ${hace(x.enviado)}` : ''}</p></span>${x.enviado ? '<span class="etq bien">Enviado</span>' : `<input type="checkbox" data-n="${esc(x.numero)}" checked aria-label="Enviar a ${esc(x.nombre)}">`}</label>`).join('')}
+              ${rec.lista.some((x) => !x.enviado) ? '<button class="btn p" data-a="recordar">Enviar recordatorios</button>' : ''}`}
+          </div>
+          <div class="caja"><h3>Días sin orientación</h3><p class="nota">El asistente no dará huecos esos días.</p>
+            <div class="filtros"><input type="date" id="cierreFecha" min="${hoyISO()}" aria-label="Día" style="max-width:170px"><input type="text" id="cierreMotivo" maxlength="80" placeholder="Motivo (opcional)" aria-label="Motivo" style="max-width:220px"><button class="btn" data-a="cierre">Marcar</button></div>
+            ${datos.cierres.length ? datos.cierres.map((c) => `<div class="tarea" style="--c:var(--tenue)"><div class="t"><b>${esc(diaLargo(c.fecha))}</b>${c.motivo ? `<p>${esc(c.motivo)}</p>` : ''}</div><div class="acc"><button class="btn chico" data-a="cierre_borrar" data-id="${esc(c.id)}">Quitar</button></div></div>`).join('') : ''}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // ---------------------------------------------------------------- INTERESADOS
+  function vistaInteresados() {
+    const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const todos = datos.interesados;
+    const n = (f) => todos.filter((i) => i.fase === f).length;
+    const l = todos.filter((i) => (fInt === 'todos' || i.fase === fInt) && (!fExp || i.perfil.experiencia === fExp) && (!fSit || i.perfil.situacion === fSit)
+      && (!qInt || norm(`${i.nombre} ${i.tel} ${i.interes} ${i.perfil.procedencia || ''}`).includes(norm(qInt))));
+    const ops = (k) => [...new Set(todos.map((i) => i.perfil[k]).filter((x) => x && x !== 'No lo dice'))].sort();
+    const chip = (id, t, c) => `<button type="button" data-fint="${id}" aria-pressed="${fInt === id}">${t} (${c})</button>`;
+    return `<div class="filtros"><div class="chips" role="group" aria-label="En qué punto está">${chip('todos', 'Todos', todos.length)}${chip('conversa', 'Solo han escrito', n('conversa'))}${chip('cita', 'Con orientación', n('cita'))}${chip('orientado', 'Orientados', n('orientado'))}${chip('no_vino', 'No vinieron', n('no_vino'))}</div>
+      <select id="fExp" aria-label="Experiencia" style="max-width:210px"><option value="">Cualquier experiencia</option>${ops('experiencia').map((x) => `<option ${x === fExp ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+      <select id="fSit" aria-label="Estudia o trabaja" style="max-width:190px"><option value="">Estudia o trabaja</option>${ops('situacion').map((x) => `<option ${x === fSit ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+      <input type="search" id="qInt" class="buscar" placeholder="Buscar nombre, curso o ciudad" value="${esc(qInt)}" aria-label="Buscar interesados"></div>
+      <div class="caja">${l.length ? `<table class="tabla-movil"><thead><tr><th>Persona</th><th>Perfil</th><th>Punto</th><th>Orientación</th><th>Último mensaje</th></tr></thead><tbody>
+        ${l.slice(0, 300).map((i) => `<tr class="fila" data-chat="${esc(i.tel)}" tabindex="0"><td><b>${esc(i.nombre)}</b><small>${esc(telBonito(i.tel))}</small></td><td>${perfilChips(i.perfil, i.interes) || '<small>Aún no lo ha contado</small>'}</td><td>${fase(i.fase)}${i.derivado ? ' <span class="etq aviso">Espera persona</span>' : ''}</td><td>${i.proxima ? `${esc(diaCorto(i.proxima.fecha))} · ${esc(i.proxima.hora)}<small>${esc(MOD[i.proxima.servicio] || '')}</small>` : '<small>—</small>'}</td><td>${esc(hace(i.ultimo))}<small>${plural(i.mensajes, 'mensaje', 'mensajes')}</small></td></tr>`).join('')}
+      </tbody></table>` : '<div class="vacio"><b>Nadie con esos filtros</b>Prueba a quitar alguno.</div>'}</div>`;
+  }
+
+  // ---------------------------------------------------------------- CONVERSACIONES
+  function burbuja(m) {
+    const msg = m.msg || {}; const suyo = m.dir === 'in';
+    let extra = '';
+    if (msg.type === 'buttons') extra = `<div class="acc">${(msg.buttons || []).map((b) => `<button type="button" data-id="${esc(b.id)}" data-titulo="${esc(b.title)}">${esc(b.title)}</button>`).join('')}</div>`;
+    else if (msg.type === 'list') extra = `<div class="acc"><button type="button" data-lista="${esc(m.id)}">☰ ${esc(msg.button)}</button></div>`;
+    return `<div class="m ${suyo ? 'in' : 'out'}"><div class="b">${m.autor === 'staff' ? `<div class="tag">Equipo de Instintia</div>` : ''}${fmt(msg.text || '')}<div class="h">${hora(m.ts)}</div>${m.fallo ? `<div class="fallo">⚠ No entregado: ${esc(m.fallo)} <button class="enlace" data-reintentar="${esc(m.id)}">Reintentar</button></div>` : ''}</div>${extra}</div>`;
+  }
+  function vistaConversaciones() {
+    const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const cs = datos.contactos.filter((c) => c.total || c.fijo).filter((c) => !qChat || norm(`${c.nombre} ${c.tel}`).includes(norm(qChat)));
+    if (!telSel && cs.length) { telSel = (cs.find((c) => c.derivado) || cs[0]).tel; modoSim = !cs.find((c) => c.tel === telSel)?.derivado; setTimeout(() => refrescar(true)); }
+    if (datos.chatDe !== undefined && datos.chatDe !== telSel) setTimeout(() => refrescar(true));
+    const yo = datos.contactos.find((c) => c.tel === telSel);
+    const real = yo?.canal === 'whatsapp';
+    const comoInteresado = !real && modoSim && !yo?.derivado;
+    const inter = datos.interesados.find((i) => i.tel === telSel);
+    const SUG = datos.sugerencias || [];
+    const lista = cs.map((c) => `<button type="button" class="contacto" data-tel="${esc(c.tel)}" aria-current="${c.tel === telSel}"><span class="avatar ${c.cliente ? '' : 'gris'}">${esc(iniciales(c.nombre))}</span><span class="txt"><b>${esc(c.nombre)}</b><small>${esc(c.ultimo || 'Sin mensajes')}</small></span><time>${c.ts ? esc(hace(c.ts)) : ''}</time>${c.derivado ? '<i class="espera" title="Espera a una persona"></i>' : ''}</button>`).join('');
+    const chat = datos.chat.length ? datos.chat.map(burbuja).join('') : `<div class="sugs"><p>Escribe como si fueras un futuro alumno, o prueba una frase:</p>${SUG.map((s) => `<button type="button" data-sug>${esc(s)}</button>`).join('')}</div>`;
+    return `<div class="conv">
+      <div class="caja lista-chats"><input type="search" id="qChat" placeholder="Buscar chat" value="${esc(qChat)}" aria-label="Buscar chat">${datos.demo ? '<button class="btn chico" data-a="nuevo" style="margin-top:8px">+ Probar con un número nuevo</button>' : ''}<div class="cs">${lista || '<div class="vacio">Todavía no ha escrito nadie.</div>'}</div></div>
+      <div class="movil" id="movil">
+        <div class="cab"><span class="avatar">${esc(iniciales(yo?.nombre))}</span><span><b>${esc(yo?.nombre || 'Elige un chat')}</b><small>${yo ? `${esc(telBonito(yo.tel))}${real ? ' · WhatsApp' : ' · simulador'}${yo.derivado ? ' · le atiende una persona' : ' · le atiende el asistente'}` : ''}</small></span></div>
+        <div class="chat" id="chat" aria-live="polite">${yo ? chat : ''}</div>
+        ${yo ? `${!real ? `<div class="modo" role="group" aria-label="Quién escribe"><button type="button" data-modo="sim" aria-pressed="${comoInteresado}">Escribo como el interesado</button><button type="button" data-modo="staff" aria-pressed="${!comoInteresado}">Escribo como la escuela</button></div>` : ''}
+        <form class="escribe" id="formChat"><input id="texto" autocomplete="off" maxlength="1000" placeholder="${comoInteresado ? 'Escribe como un futuro alumno…' : 'Contesta como la escuela (el asistente se calla en este chat)…'}" aria-label="Mensaje"><button type="submit" aria-label="Enviar">${ICO.enviar}</button></form>` : ''}
+      </div>
+      <div class="caja ficha">${yo ? `<h3>${esc(inter?.nombre || yo.nombre)}</h3>${inter ? `<p>${fase(inter.fase)}</p>` : ''}
+        <dl><dt>Teléfono</dt><dd>${esc(telBonito(yo.tel))}</dd>${inter?.interes ? `<dt>Le interesa</dt><dd>${esc(inter.interes)}</dd>` : ''}${inter?.perfil?.experiencia ? `<dt>Experiencia</dt><dd>${esc(inter.perfil.experiencia)}</dd>` : ''}${inter?.perfil?.situacion ? `<dt>Ahora</dt><dd>${esc(inter.perfil.situacion)}</dd>` : ''}${inter?.perfil?.procedencia ? `<dt>Desde</dt><dd>${esc(inter.perfil.procedencia)}</dd>` : ''}${inter?.proxima ? `<dt>Orientación</dt><dd>${esc(diaLargo(inter.proxima.fecha))}, ${esc(inter.proxima.hora)} · ${esc(MOD[inter.proxima.servicio] || '')}</dd>` : ''}</dl>
+        <div class="acc">${yo.derivado ? '<button class="btn p" data-a="devolver">Devolver al asistente</button>' : ''}${real ? `<a class="btn wa" href="https://wa.me/${esc(yo.tel)}" target="_blank" rel="noopener">Abrir en WhatsApp</a>` : ''}</div>
+        ${yo.derivado ? '<p class="nota" style="margin-top:10px">Mientras le atiende una persona, el asistente no contesta en este chat.</p>' : ''}` : '<p class="nota">Elige un chat de la lista.</p>'}</div>
+    </div>`;
+  }
+  function abrirLista(idMsg) {
+    const m = datos.chat.find((x) => x.id === idMsg); if (!m) return;
+    const f = document.createElement('div'); f.className = 'hoja-fondo';
+    f.innerHTML = `<div class="hoja" role="dialog" aria-label="${esc(m.msg.button)}"><h4>${esc(m.msg.sections?.[0]?.title || 'Opciones')}</h4>${(m.msg.sections || []).flatMap((s) => s.rows).map((r) => `<button type="button" class="fila" data-id="${esc(r.id)}" data-titulo="${esc(r.title)}">${esc(r.title)}${r.description ? `<small>${esc(r.description)}</small>` : ''}</button>`).join('')}</div>`;
+    f.onclick = (e) => { const b = e.target.closest('[data-id]'); if (b) escribirComoInteresado({ id: b.dataset.id, titulo: b.dataset.titulo }); if (b || e.target === f) f.remove(); };
+    f.onkeydown = (e) => { if (e.key === 'Escape') f.remove(); };
+    $('movil').append(f); f.querySelector('.fila')?.focus();
+  }
+  async function escribirComoInteresado(cuerpo) {
+    const yo = datos.contactos.find((c) => c.tel === telSel);
+    if (!yo || yo.canal === 'whatsapp') return;
+    try { await api('/api/mensaje', { tel: telSel, ...cuerpo }); } catch (e) { toast(e.message, true); }
+    await refrescar(true);
+  }
+
+  // ---------------------------------------------------------------- FORMACIONES
+  function vistaFormaciones() {
+    const tarjeta = (c) => {
+      const v = c.conv || {}; const t = c.convTxt || {};
+      const dice = t.hay ? `${[t.inicio && `empieza el <b>${esc(t.inicio)}</b>`, t.plazo && `inscripción hasta el <b>${esc(t.plazo)}</b>`, `<b>${esc(t.etiqueta.toLowerCase())}</b>`].filter(Boolean).join(' · ')}` : 'que fechas, plazas y precio los da el equipo de orientación';
+      return `<article class="curso ${c.oculto ? 'oculto' : ''}" data-curso="${esc(c.id)}"><header><b>${esc(c.corto)}</b><small>${[c.horas && `${c.horas} h`, c.modalidad, c.oficial && `Oficial · ${c.codigo}`].filter(Boolean).map(esc).join(' · ')}</small></header>
+        <div class="conv-f"><label class="campo">Inicio<input type="text" name="inicio" maxlength="40" placeholder="p. ej. 12 de enero" value="${esc(v.inicio || '')}"></label><label class="campo">Inscripción hasta<input type="text" name="plazo" maxlength="40" placeholder="p. ej. 20 de diciembre" value="${esc(v.plazo || '')}"></label>
+        <label class="campo">Plazas libres<input type="number" name="plazas" min="0" max="999" inputmode="numeric" placeholder="sin decir" value="${esc(v.plazas ?? '')}"></label><label class="campo">Estado<select name="estado"><option value="">Automático</option>${[['abierta', 'Inscripción abierta'], ['ultimas', 'Últimas plazas'], ['completa', 'Completa'], ['cerrada', 'Cerrada']].map(([k, n]) => `<option value="${k}" ${v.estado === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+        <p class="dice">🤖 El asistente dice ${dice}.</p>
+        <footer><label class="interruptor"><input type="checkbox" data-oculto="${esc(c.id)}" ${c.oculto ? '' : 'checked'}> El asistente lo ofrece</label><span><button class="btn chico" data-a="conv_borrar" data-id="${esc(c.id)}" ${t.hay ? '' : 'hidden'}>Vaciar</button> <button class="btn p chico" data-a="conv" data-id="${esc(c.id)}">Guardar</button></span></footer></article>`;
+    };
+    const conFecha = datos.cursos.filter((c) => c.convTxt?.hay).length;
+    return `<div class="caja" style="margin-bottom:16px;border-left:3px solid var(--sec)"><b>El asistente nunca inventa fechas, plazas ni precios.</b> <span class="nota">Ahora mismo ${conFecha ? `tiene convocatoria ${plural(conFecha, 'formación', 'formaciones')}` : 'ninguna formación tiene convocatoria puesta'}: del resto dice que lo cuenta el equipo de orientación (y ofrece la cita).</span></div>
+      ${datos.bloques.map((b) => { const l = datos.cursos.filter((c) => c.bloque === b.id); return l.length ? `<section class="bloque"><h3>${esc(b.nombre)} <small>${esc(b.txt || '')}</small></h3><div class="cursos">${l.map(tarjeta).join('')}</div></section>` : ''; }).join('')}`;
+  }
+
+  // ---------------------------------------------------------------- ASISTENTE
+  function vistaAsistente() {
+    const sin = datos.sinEntender;
+    return `<div class="dos">
+      <div>
+        <div class="caja"><h3>Preguntas sin respuesta <span class="cuenta">${sin.length}</span></h3><p class="nota">Lo que el asistente no supo contestar. Enséñale la respuesta y la próxima vez la dirá él.</p>
+          ${sin.length ? sin.slice(0, 40).map((x) => `<div class="tarea" style="--c:#a78bfa"><div class="t"><b>«${esc(x.texto.slice(0, 160))}»</b><p>${x.veces > 1 ? `${x.veces} veces · ` : ''}${hace(x.ts)}${x.paso ? ` · ${esc(x.paso)}` : ''}</p></div><div class="acc"><button class="btn p chico" data-ensenar="${esc(x.id)}">Enseñar respuesta</button><button class="btn chico" data-revisado="${esc(x.id)}">Ignorar</button></div></div>`).join('') : '<div class="vacio"><b>Nada pendiente</b>El asistente ha sabido contestar todo.</div>'}
+        </div>
+        <div class="caja" id="cajaEnsenar"><h3>Enseñar una respuesta</h3>
+          <label class="campo">Pregunta de ejemplo (una por línea)<textarea id="ensEj" maxlength="800" placeholder="¿Se puede aparcar cerca de la escuela?"></textarea></label>
+          <label class="campo" style="margin-top:8px">Qué debe contestar<textarea id="ensTx" maxlength="800" placeholder="Sí, hay aparcamiento gratuito en la calle."></textarea></label>
+          <input type="hidden" id="ensIds"><div style="margin-top:10px"><button class="btn p" data-a="aprender">Guardar respuesta</button></div></div>
+      </div>
+      <div>
+        <div class="caja"><h3>Asistente</h3>
+          <label class="interruptor"><input type="checkbox" id="pausa" ${datos.botPausado ? '' : 'checked'}> ${datos.botPausado ? `En pausa desde ${esc(hace(datos.botPausado.ts))}${datos.botPausado.quien ? ` (${esc(datos.botPausado.quien)})` : ''}: todo pasa a una persona` : 'Activo: contesta solo, a cualquier hora'}</label>
+          <p class="nota" style="margin-top:10px">Horario del equipo de orientación: ${esc(datos.horarioTxt.join(' · '))}</p></div>
+        <div class="caja"><h3>Respuestas que le has enseñado <span class="cuenta">${datos.aprendidas.length}</span></h3>
+          ${datos.aprendidas.length ? datos.aprendidas.map((a) => `<div class="tarea" style="--c:var(--bien)"><div class="t"><b>${esc(a.ejemplos.join(' · ').slice(0, 140))}</b><p>${esc(a.texto.slice(0, 220))}${a.usos ? ` · usada ${a.usos} ${a.usos === 1 ? 'vez' : 'veces'}` : ''}</p></div><div class="acc"><button class="btn chico" data-a="aprendida_borrar" data-id="${esc(a.id)}">Quitar</button></div></div>`).join('') : '<p class="nota">Todavía ninguna.</p>'}</div>
+        <div class="caja"><h3>Novedades</h3><p class="nota">El asistente las dice al saludar.</p>
+          <div class="filtros"><input type="text" id="novTexto" maxlength="280" placeholder="Jornada de puertas abiertas el sábado a las 11:00" aria-label="Texto de la novedad"><input type="date" id="novHasta" aria-label="Hasta" style="max-width:170px"><button class="btn" data-a="anuncio">Publicar</button></div>
+          ${datos.anuncios.map((a) => `<div class="tarea" style="--c:var(--oro)"><div class="t"><b>${esc(a.texto)}</b><p>${a.hasta ? `Hasta el ${esc(diaLargo(a.hasta))}` : 'Sin fecha de fin'}${datos.activos.includes(a.id) ? '' : ' · caducada'}</p></div><div class="acc"><button class="btn chico" data-a="anuncio_borrar" data-id="${esc(a.id)}">Quitar</button></div></div>`).join('')}</div>
+      </div></div>`;
+  }
+
+  // ---------------------------------------------------------------- ESTADÍSTICAS
+  function vistaCifras() {
+    const I = datos.interesados; const e = datos.estadisticas || {};
+    const conPerfil = I.filter((i) => Object.values(i.perfil || {}).some((v) => v && v !== 'No lo dice')).length;
+    const conCita = I.filter((i) => i.fase !== 'conversa').length; const orient = I.filter((i) => i.fase === 'orientado').length;
+    const pasos = [['Han escrito o pedido cita', I.length, '#eab843'], ['Han contado su perfil', conPerfil, '#f472b6'], ['Han pedido orientación', conCita, '#5aa7f0'], ['Han hecho la orientación', orient, '#3fbf7f']];
+    const max = Math.max(1, I.length);
+    const reparto = (k) => { const m = {}; for (const i of I) { const v = k === 'interes' ? i.interes : i.perfil?.[k]; if (v && v !== 'No lo dice') m[v] = (m[v] || 0) + 1; } const l = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8); const mx = Math.max(1, ...l.map((x) => x[1])); return l.length ? `<div class="reparto">${l.map(([t, n]) => `<div class="r"><span title="${esc(t)}">${esc(t)}</span><div class="barra-h"><i style="width:${(n / mx) * 100}%"></i></div><b>${n}</b></div>`).join('')}</div>` : '<p class="nota">Aún no hay datos.</p>'; };
+    const sem = (e.semanas || []).slice(-12); const mxS = Math.max(1, ...sem.map((s) => s.citas + s.faltas));
+    const W = 560; const H = 170; const bw = W / Math.max(1, sem.length);
+    const graf = sem.length ? `<svg viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="Orientaciones por semana">${sem.map((s, i) => { const hc = (s.citas / mxS) * H; const hf = (s.faltas / mxS) * H; return `<rect x="${i * bw + 6}" y="${H - hc}" width="${bw - 12}" height="${hc}" rx="4" fill="#3fbf7f"><title>${s.citas} atendidas</title></rect><rect x="${i * bw + 6}" y="${H - hc - hf}" width="${bw - 12}" height="${hf}" rx="4" fill="#f0645a"><title>${s.faltas} no vinieron</title></rect><text x="${i * bw + bw / 2}" y="${H + 16}" text-anchor="middle" font-size="11" fill="#7d7f6a">${new Date(s.semana).getDate()}/${new Date(s.semana).getMonth() + 1}</text>`; }).join('')}</svg>` : '<p class="nota">Aún no hay datos.</p>';
+    const calor = e.whatsapp?.calor; const mxC = calor ? Math.max(1, ...calor.flat()) : 1; const DS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+    const mapa = calor ? `<div class="calor">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<span>${DS[d]}</span>${calor[d].map((v, h) => `<i style="opacity:${v ? 0.15 + 0.85 * (v / mxC) : 0.05}" title="${DS[d]} ${h}:00 · ${v} mensajes"></i>`).join('')}`).join('')}<span></span>${Array.from({ length: 24 }, (_, h) => `<span style="text-align:center">${h % 6 === 0 ? h : ''}</span>`).join('')}</div>` : '';
+    return `<div class="kpis">${kpi('#eab843', ICO.interesados, I.length, 'Interesados', 'interesados')}${kpi('#5aa7f0', ICO.agenda, e.kpi?.citas30 ?? 0, 'Orientaciones en 30 días', 'agenda')}${kpi('#3fbf7f', ICO.conversaciones, e.whatsapp?.fuera ?? 0, 'Mensajes fuera de horario atendidos', 'conversaciones')}${kpi('#f0645a', ICO.persona, `${e.kpi?.faltasPct ?? 0} %`, 'No vinieron (30 días)', 'agenda')}</div>
+      <div class="dos">
+        <div class="caja"><h3>Del primer mensaje a la orientación</h3><div class="embudo">${pasos.map(([t, n, c]) => `<div class="paso"><span>${esc(t)}</span><div class="barra-h"><i style="--c:${c};width:${(n / max) * 100}%"></i></div><b>${n}${n && I.length ? ` <small style="color:var(--suave);font-weight:500">${Math.round((n / I.length) * 100)}%</small>` : ''}</b></div>`).join('')}</div></div>
+        <div class="caja graf"><h3>Orientaciones por semana <small><span style="color:#3fbf7f">■</span> atendidas · <span style="color:#f0645a">■</span> no vinieron</small></h3>${graf}</div>
+      </div>
+      <div class="dos" style="margin-top:18px">
+        <div class="caja"><h3>Formaciones que más interesan</h3>${reparto('interes')}</div>
+        <div class="caja"><h3>Experiencia previa</h3>${reparto('experiencia')}<h3 style="margin-top:16px">Ahora mismo…</h3>${reparto('situacion')}</div>
+      </div>
+      <div class="dos" style="margin-top:18px">
+        <div class="caja"><h3>Desde dónde escriben</h3>${reparto('procedencia')}</div>
+        <div class="caja"><h3>Cuándo escribe la gente <small>últimos 90 días</small></h3>${mapa || '<p class="nota">Aún no hay datos.</p>'}<p class="nota" style="margin-top:10px">Lo que llega fuera del horario del equipo lo contesta el asistente al momento.</p></div>
+      </div>`;
+  }
+
+  // ---------------------------------------------------------------- ACTIVIDAD
+  const TLOG = { cita: ['Orientación', '#3fbf7f'], cambio: ['Cambio', '#5aa7f0'], cancelacion: ['Cancelación', '#f0645a'], atendida: ['Atendida', '#3fbf7f'], no_vino: ['No vino', '#f0645a'], regla: ['A una persona', '#f0a73c'], convocatoria: ['Formaciones', '#a3d65c'], novedad: ['Novedad', '#eab843'], cierre: ['Día cerrado', '#94a3b8'], aprendida: ['Asistente', '#a78bfa'], recordatorio: ['Recordatorio', '#5aa7f0'], sistema: ['Sistema', '#94a3b8'], traspaso: ['Traspaso', '#f0a73c'] };
+  function vistaActividad() {
+    const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const ops = datos.operaciones.filter((o) => (fLog === 'todo' || o.tipo === fLog) && (!qLog || norm(`${o.detalle} ${o.nombre} ${o.quien}`).includes(norm(qLog)))).slice(0, 400);
+    const tipos = [...new Set(datos.operaciones.map((o) => o.tipo))];
+    const dias = []; for (const o of ops) { const d = isoDe(o.ts); let g = dias.at(-1); if (!g || g.d !== d) dias.push(g = { d, l: [] }); g.l.push(o); }
+    return `<div class="filtros"><div class="chips" role="group" aria-label="Tipo"><button type="button" data-flog="todo" aria-pressed="${fLog === 'todo'}">Todo</button>${tipos.map((t) => `<button type="button" data-flog="${esc(t)}" aria-pressed="${fLog === t}">${esc((TLOG[t] || [t])[0])}</button>`).join('')}</div><input type="search" id="qLog" class="buscar" placeholder="Buscar" value="${esc(qLog)}" aria-label="Buscar en la actividad"></div>
+      <div class="caja">${dias.length ? dias.map((g) => `<div class="dia-log"><h4>${g.d === hoyISO() ? 'Hoy' : esc(diaLargo(g.d))}</h4>${g.l.map((o) => { const [t, c] = TLOG[o.tipo] || [o.tipo, '#94a3b8']; return `<div class="lg" style="--c:${c}"><time>${hora(o.ts)}</time><span class="tipo">${esc(t)}</span><span>${o.nombre ? `<b>${esc(o.nombre)}</b> · ` : ''}${esc(o.detalle)}${o.quien && o.quien !== 'bot' ? ` <small style="color:var(--tenue)">· ${esc(o.quien)}</small>` : ''}</span></div>`; }).join('')}</div>`).join('') : '<div class="vacio">Nada con ese filtro.</div>'}</div>`;
+  }
+
+  // ---------------------------------------------------------------- pintar
+  const VISTAS = { hoy: vistaHoy, agenda: vistaAgenda, interesados: vistaInteresados, conversaciones: vistaConversaciones, formaciones: vistaFormaciones, asistente: vistaAsistente, cifras: vistaCifras, actividad: vistaActividad };
+  function huellaDe() {
+    const d = datos;
+    const base = { hoy: [d.avisos, d.reservas, d.derivados.length, d.sinEntender.length, recordatorios], agenda: [d.reservas, d.cierres, recordatorios, diaSel], interesados: [d.interesados, fInt, fExp, fSit],
+      conversaciones: [d.contactos, d.chat, telSel, modoSim, qChat], formaciones: [d.cursos], asistente: [d.sinEntender, d.aprendidas, d.anuncios, d.botPausado], cifras: [d.interesados, d.estadisticas?.kpi], actividad: [d.operaciones.length, fLog] }[pest];
+    return JSON.stringify([pest, base]);
+  }
+  function pintar(forzar = false) {
+    if (!datos) return;
+    pintarPestanas(); pintarCabecera();
+    const h = huellaDe();
+    if (!forzar && h === huella) return;
+    const cont = $('cont');
+    // no se pisa lo que se está escribiendo: se guarda el foco y el texto y se recuperan
+    const act = document.activeElement; const foco = act && cont.contains(act) && act.id ? { id: act.id, v: act.value, s: act.selectionStart } : null;
+    if (act?.id === 'texto') borradores[telSel] = act.value;
+    const cambiaVista = !huella.startsWith(JSON.stringify([pest]).slice(0, -1));
+    huella = h;
+    cont.innerHTML = VISTAS[pest]();
+    cont.classList.toggle('entra', cambiaVista); if (cambiaVista) setTimeout(() => cont.classList.remove('entra'), 400);
+    if ($('texto')) $('texto').value = borradores[telSel] || '';
+    if (foco && $(foco.id)) { const el = $(foco.id); if (typeof foco.v === 'string' && el.value !== foco.v && el.type !== 'checkbox') el.value = foco.v; el.focus(); try { if (foco.s != null) el.setSelectionRange(foco.s, foco.s); } catch { /* */ } }
+    const ch = $('chat'); if (ch) ch.scrollTop = ch.scrollHeight;
+  }
+  let pidiendo = false;
+  async function refrescar(forzar = false) {
+    if (pidiendo && !forzar) return; pidiendo = true;
+    try {
+      datos = await api(`/api/estado?tel=${encodeURIComponent(telSel)}`);
+      if ((pest === 'hoy' || pest === 'agenda') && (!recordatorios || forzar || Date.now() - (recordatorios._ts || 0) > 30000)) { recordatorios = await api('/api/recordatorios'); recordatorios._ts = Date.now(); }
+      pintar(forzar);
+    } catch (e) { console.error(e); } finally { pidiendo = false; }
+  }
+  function irA(p, tel) {
+    pest = p; localStorage.setItem('instintia:pest', p); history.replaceState(null, '', `#p=${p}`);
+    if (tel) { telSel = tel; modoSim = !datos.contactos.find((c) => c.tel === tel)?.derivado; }
+    huella = ''; refrescar(true);
+    $(`t-${p}`)?.focus({ preventScroll: true });
+  }
+
+  // ---------------------------------------------------------------- eventos
+  $('pest').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) irA(b.dataset.p); });
+  $('pest').addEventListener('keydown', (e) => {
+    if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+    const i = SECCIONES.findIndex(([id]) => id === pest); const n = SECCIONES[(i + (e.key === 'ArrowRight' ? 1 : SECCIONES.length - 1)) % SECCIONES.length][0];
+    e.preventDefault(); irA(n);
   });
-  $('#clave').addEventListener('input', function () { $('#entrarErr').hidden = true; });
-  $('#entrarForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    huella($('#clave').value).then(function (h) {
-      if (h === HUELLA) { sessionStorage.setItem('instintia:panel', '1'); abrirApp(); }
-      else { $('#entrarErr').hidden = false; $('#clave').select(); var c = $('.entrar-caja'); c.classList.remove('mal'); void c.offsetWidth; c.classList.add('mal'); }
-    });
-  });
-  $('#salir').addEventListener('click', function () { sessionStorage.removeItem('instintia:panel'); location.reload(); });
+  const panelAcc = (cuerpo) => api('/api/panel', cuerpo);
+  const kit = (accion, d = {}) => api('/api/kit', { accion, ...d });
+  async function hacer(fn, ok) { try { const r = await fn(); if (ok) toast(typeof ok === 'function' ? ok(r) : ok); } catch (e) { toast(e.message, true); } await refrescar(true); }
 
-  /* ---------- Datos de ejemplo (inventados) la primera vez ---------- */
-  function sembrar() {
-    if (I.leer('sembrado', false)) return;
-    var ahora = Date.now(), h = function (x) { return new Date(ahora - x * 3600e3).toISOString(); };
-    var dia = function (n) { var d = new Date(); d.setDate(d.getDate() + n); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); };
-    var ej = [
-      ['Lucía Martín', '600 000 001', 'video', 'Asistente de la web', ['marina'], { experiencia: 'Voluntariado o prácticas', situacion: 'Estudia', procedencia: 'Toledo' }, 'nueva', 2, null, 'Tarde'],
-      ['Javier Ortega', '600 000 002', 'telefono', 'Formulario de la web', ['atv-salvaje'], { experiencia: 'Trabaja con animales', situacion: 'Trabaja', procedencia: 'Alcalá de Henares' }, 'nueva', 5, null, 'Mañana'],
-      ['Sara Delgado', '600 000 003', 'presencial', 'Test de orientación', ['bienestar', 'cuidados'], { experiencia: 'Sin experiencia previa', situacion: 'Ni estudia ni trabaja', procedencia: 'Madrid' }, 'cita', 26, { fecha: dia(1), hora: '11:00', modalidad: 'presencial' }, ''],
-      ['Andrea Gil', '600 000 004', 'video', 'WhatsApp', ['herpetologia'], { experiencia: 'Estudios relacionados', situacion: 'Estudia', procedencia: 'Valencia' }, 'contactada', 30, null, 'Tarde'],
-      ['Marcos Vidal', '600 000 005', 'telefono', 'Asistente de la web', ['transporte'], { experiencia: 'Trabaja con animales', situacion: 'Trabaja', procedencia: 'Guadalajara' }, 'cita', 50, { fecha: dia(0), hora: '17:30', modalidad: 'telefono' }, 'Tarde'],
-      ['Elena Ruiz', '600 000 006', 'video', 'Formulario de la web', ['internacional'], { experiencia: 'Estudios relacionados', situacion: 'Estudia y trabaja', procedencia: 'Fuera de España' }, 'orientada', 120, { fecha: dia(-3), hora: '18:00', modalidad: 'video' }, ''],
-      ['Pablo Serrano', '600 000 007', 'presencial', 'Test de orientación', ['atv'], { experiencia: 'Voluntariado o prácticas', situacion: 'Estudia', procedencia: 'Torrejón de Ardoz' }, 'matriculada', 300, { fecha: dia(-10), hora: '10:30', modalidad: 'presencial' }, ''],
-      ['Nerea Campos', '600 000 008', 'telefono', 'Asistente de la web', [], { experiencia: 'Sin experiencia previa', situacion: 'Estudia', procedencia: 'Sevilla' }, 'descartada', 400, null, '']
-    ];
-    var l = ej.map(function (x, i) {
-      var c = h(x[7]);
-      return { id: 'ej' + i, ejemplo: true, creada: c, actualizada: c, nombre: x[0], telefono: x[1], correo: '', modalidad: x[2], origen: x[3], intereses: x[4], perfil: x[5],
-        estado: x[6], cita: x[8], franja: x[9], mensaje: '', resumen: '', notas: x[6] === 'descartada' ? 'Buscaba algo online del todo.' : '',
-        historial: [{ fecha: c, txt: 'Pide orientación desde ' + x[3] }] };
-    });
-    I.guardarSolicitudes(I.solicitudes().concat(l));
-    I.guardar('sembrado', true);
-  }
-
-  /* ---------- Utilidades ---------- */
-  function curso(id) { return F.cursos.find(function (c) { return c.id === id; }); }
-  function fecha(iso, conHora) {
-    var d = new Date(iso); if (isNaN(d)) return '';
-    var o = { day: 'numeric', month: 'short' }; if (conHora) { o.hour = '2-digit'; o.minute = '2-digit'; }
-    return d.toLocaleString('es-ES', o);
-  }
-  function hace(iso) {
-    var m = Math.round((Date.now() - new Date(iso)) / 60000);
-    if (m < 60) return 'hace ' + Math.max(1, m) + ' min';
-    if (m < 1440) return 'hace ' + Math.round(m / 60) + ' h';
-    return 'hace ' + Math.round(m / 1440) + ' d';
-  }
-  /** Lo «caliente» que está una solicitud: para saber a quién llamar primero. */
-  function temperatura(s) {
-    var p = 0, pf = s.perfil || {};
-    if (s.estado === 'nueva') p += 2;
-    if ((Date.now() - new Date(s.creada)) < 864e5) p += 2;
-    if (s.modalidad) p += 1;
-    if ((s.intereses || []).length) p += 1;
-    if (/Trabaja con animales|Estudios relacionados/.test(pf.experiencia || '')) p += 2;
-    if (pf.situacion === 'Ni estudia ni trabaja') p += 1;
-    if (CERCA.test(I.norm(pf.procedencia))) p += 1;
-    if (s.estado === 'cita' || s.estado === 'orientada') p += 2;
-    if (s.estado === 'matriculada' || s.estado === 'descartada') return 'fria';
-    return p >= 7 ? 'caliente' : p >= 4 ? 'templada' : 'fria';
-  }
-  var TEMP = { caliente: 'Caliente', templada: 'Templada', fria: 'Fría' };
-  function avisar(t) { var a = $('#aviso'); a.textContent = t; a.hidden = false; clearTimeout(avisar._t); avisar._t = setTimeout(function () { a.hidden = true; }, 2200); }
-  function guardarSol(s, txt) {
-    var l = I.solicitudes(), i = l.findIndex(function (x) { return x.id === s.id; });
-    if (i < 0) return;
-    s.actualizada = new Date().toISOString();
-    if (txt) s.historial = (s.historial || []).concat([{ fecha: s.actualizada, txt: txt }]);
-    l[i] = s; I.guardarSolicitudes(l);
-  }
-  function perfilTxt(pf) { pf = pf || {}; return [pf.experiencia, pf.situacion, pf.procedencia].filter(function (v) { return v && v !== 'No lo dice'; }); }
-  function zona(p) { var n = I.norm(p); if (!n || n === 'no lo dice') return 'Sin decir'; if (/fuera de espana/.test(n)) return 'Fuera de España'; if (CERCA.test(n) || n === 'comunidad de madrid') return 'Madrid y alrededores'; return 'Resto de España'; }
-  function waTexto(s) {
-    var c = curso((s.intereses || [])[0]), n = s.nombre.split(' ')[0];
-    if (s.estado === 'cita' && s.cita) return 'Hola ' + n + ' 🐾 Te recordamos tu orientación gratuita con Instintia el ' + new Date(s.cita.fecha + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) + ' a las ' + s.cita.hora + ' (' + (MODO[s.cita.modalidad] || '').toLowerCase() + '). Si te surge algo, dínoslo y la cambiamos.';
-    if (s.estado === 'orientada') return 'Hola ' + n + ', gracias por la orientación de estos días 🐾. ¿Te ha quedado alguna duda sobre ' + (c ? c.corto : 'la formación') + ', las fechas o la matrícula? Estamos aquí para ayudarte.';
-    return 'Hola ' + n + ', soy del equipo de orientación de Instintia 🐾. Vimos que te interesa ' + (c ? c.corto : 'formarte con fauna salvaje') + '. ¿Te viene bien que hablemos ' + (s.modalidad === 'video' ? 'por videollamada' : s.modalidad === 'presencial' ? 'en la escuela' : 'por teléfono') + (s.franja ? ' por la ' + s.franja.toLowerCase() : '') + '? Dime un día y una hora y te lo reservo.';
-  }
-  function telLimpio(t) { var d = String(t).replace(/\D/g, ''); return d.length === 9 ? '34' + d : d; }
-
-  /* ---------- Pintar ---------- */
-  function pintar() {
-    F = I.ficha();
-    var l = I.solicitudes();
-    $('#cNuevas').textContent = l.filter(function (s) { return s.estado === 'nueva'; }).length || '';
-    $('#cPreg').textContent = I.sinRespuesta().length || '';
-    $$('#pest button').forEach(function (b) { if (b.dataset.v === vista) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    ({ hoy: vHoy, solicitudes: vSolicitudes, agenda: vAgenda, convocatorias: vConvocatorias, formaciones: vFormaciones, preguntas: vPreguntas, ajustes: vAjustes })[vista]();
-  }
-  $('#pest').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; vista = b.dataset.v; pintar(); $('#vista').focus({ preventScroll: true }); window.scrollTo(0, 0); });
-  window.addEventListener('instintia:cambio', function () { if (!$('#app').hidden && ['convocatorias', 'formaciones', 'ajustes'].indexOf(vista) < 0 && !document.activeElement.closest('.vista input, .vista select, .vista textarea, .cajon')) pintar(); });
-
-  function cintaDemo() {
-    return I.solicitudes().some(function (s) { return s.ejemplo; }) ? '<p class="demo-cinta">Hay solicitudes de ejemplo (inventadas) para enseñar el panel. Las que dejes tú en la web aparecen aquí al momento. <button class="btn peque" type="button" data-borra-ejemplos>Quitar los ejemplos</button></p>' : '';
-  }
-
-  function vHoy() {
-    var l = I.solicitudes();
-    var hoy = new Date().toISOString().slice(0, 10);
-    var nuevas = l.filter(function (s) { return s.estado === 'nueva'; });
-    var tarde = nuevas.filter(function (s) { return Date.now() - new Date(s.creada) > 864e5; });
-    var citasHoy = l.filter(function (s) { return s.cita && s.cita.fecha === hoy && s.estado === 'cita'; });
-    var mat = l.filter(function (s) { return s.estado === 'matriculada'; });
-    var orientadas = l.filter(function (s) { return ['orientada', 'matriculada'].indexOf(s.estado) >= 0 || (s.estado === 'descartada' && s.cita); });
-    var llamar = l.filter(function (s) { return ['nueva', 'contactada'].indexOf(s.estado) >= 0; })
-      .sort(function (a, b) { var o = { caliente: 0, templada: 1, fria: 2 }; return o[temperatura(a)] - o[temperatura(b)] || new Date(a.creada) - new Date(b.creada); }).slice(0, 8);
-    var pasos = ESTADOS.slice(0, 5).map(function (e, i) {
-      var n = l.filter(function (s) { var k = ESTADOS.findIndex(function (x) { return x[0] === s.estado; }); return s.estado !== 'descartada' ? k >= i : (i === 0 || (i <= 2 && s.cita)); }).length;
-      return [e[1], n];
-    });
-    var max = Math.max(1, pasos[0][1]);
-    var cuenta = function (fn) { var m = {}; l.forEach(function (s) { var k = fn(s); if (k) m[k] = (m[k] || 0) + 1; }); return Object.keys(m).sort(function (a, b) { return m[b] - m[a]; }).map(function (k) { return [k, m[k]]; }); };
-    var chips = function (arr, campo) { return arr.length ? '<div class="chips">' + arr.map(function (x) { return '<button class="chip" type="button" data-filtra="' + campo + '" data-valor="' + esc(x[0]) + '">' + esc(x[0]) + '<b>' + x[1] + '</b></button>'; }).join('') + '</div>' : '<p class="sub">Aún sin datos.</p>'; };
-    $('#vista').innerHTML = '<h1>Hoy</h1><p class="sub">' + new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · De cada solicitud, a una orientación; de cada orientación, a una matrícula.</p>' + cintaDemo() +
-      (I.sinRespuesta().length ? '<p class="demo-cinta">🤔 El asistente no supo contestar ' + I.sinRespuesta().length + (I.sinRespuesta().length > 1 ? ' preguntas' : ' pregunta') + '. Enséñale la respuesta y la usará desde ya. <button class="btn peque" type="button" data-ir="preguntas">Ver preguntas</button></p>' : '') +
-      '<div class="kpis"><div class="kpi' + (tarde.length ? ' alerta' : '') + '"><b>' + nuevas.length + '</b><span>Sin contactar' + (tarde.length ? ' (' + tarde.length + ' de hace más de 24 h)' : '') + '</span></div>' +
-      '<div class="kpi"><b>' + citasHoy.length + '</b><span>Orientaciones hoy</span></div>' +
-      '<div class="kpi"><b>' + orientadas.length + '</b><span>Orientaciones hechas</span></div>' +
-      '<div class="kpi"><b>' + (orientadas.length ? Math.round(mat.length * 100 / orientadas.length) : 0) + ' %</b><span>De orientación a matrícula</span></div></div>' +
-      '<div class="dos"><section class="caja"><h2>A quién llamar primero <small>las más calientes arriba</small></h2>' +
-      '<p class="leyenda"><span><i class="temp caliente"></i>Caliente: nueva, reciente y con perfil cercano al sector</span><span><i class="temp templada"></i>Templada</span><span><i class="temp fria"></i>Fría</span></p>' +
-      (llamar.length ? '<div class="lista">' + llamar.map(filaSol).join('') + '</div>' : '<p class="vacio">Nadie pendiente de llamar. 🎉</p>') + '</section>' +
-      '<div style="display:grid;gap:20px;align-content:start">' + (citasHoy.length ? '<section class="caja"><h2>Orientaciones de hoy</h2>' + citasHoy.sort(function (a, b) { return a.cita.hora.localeCompare(b.cita.hora); }).map(function (s) { return '<div class="cita"><time>' + esc(s.cita.hora) + '</time><div><b>' + esc(s.nombre) + '</b><small>' + esc(MODO[s.cita.modalidad] || '') + '</small></div><button class="btn peque" type="button" data-sol="' + s.id + '">Ficha</button></div>'; }).join('') + '</section>' : '') + '<section class="caja"><h2>Embudo</h2><div class="embudo">' + pasos.map(function (p) { return '<div class="embudo-fila"><span>' + p[0] + '</span><i style="width:' + Math.round(p[1] * 100 / max) + '%"></i><b>' + p[1] + '</b></div>'; }).join('') + '</div></section>' +
-      '<section class="caja reparto"><h2>Perfil de quien pregunta</h2>' +
-      '<div><h3>Experiencia</h3>' + chips(cuenta(function (s) { return (s.perfil || {}).experiencia; }), 'experiencia') + '</div>' +
-      '<div><h3>Ahora mismo</h3>' + chips(cuenta(function (s) { return (s.perfil || {}).situacion; }), 'situacion') + '</div>' +
-      '<div><h3>De dónde</h3>' + chips(cuenta(function (s) { return zona((s.perfil || {}).procedencia); }), 'procedencia') + '</div>' +
-      '<div><h3>Formación que interesa</h3>' + chips(cuenta(function (s) { var c = curso((s.intereses || [])[0]); return c ? c.corto : ''; }), 'cursoNombre') + '</div>' +
-      '<div><h3>Por dónde llegan</h3>' + chips(cuenta(function (s) { return s.origen; }), 'origen') + '</div></section></div></div>';
-  }
-
-  /** Qué toca hacer con esta solicitud ahora, para que nadie se quede a medias en el embudo. */
-  function siguientePaso(s) {
-    var h = (Date.now() - new Date(s.actualizada || s.creada)) / 36e5;
-    switch (s.estado) {
-      case 'nueva': return h > 24 ? 'Llamar YA: lleva más de un día esperando' : 'Llamar hoy y agendar su orientación' + ({ presencial: ' en la escuela', telefono: ' por teléfono', video: ' por videollamada' }[s.modalidad] || '');
-      case 'contactada': return 'Cerrar día y hora de la orientación' + (h > 48 ? ' (hace ' + Math.round(h / 24) + ' días del último contacto)' : '');
-      case 'cita': return s.cita ? 'Orientación el ' + new Date(s.cita.fecha + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' }) + ' a las ' + s.cita.hora + ': recordárselo la víspera' : 'Poner día y hora de la orientación';
-      case 'orientada': return h > 48 ? 'Seguimiento: ¿se decide? Llamar para resolver dudas de la matrícula' : 'Enviarle por WhatsApp el resumen de lo hablado y volver a llamar en 2 días';
-      case 'matriculada': return 'Ya es alumno: darle la bienvenida y el acceso al campus';
-      default: return 'Nada: no sigue. Revisar en la próxima convocatoria';
-    }
-  }
-  function filaSol(s) {
-    var t = temperatura(s), c = curso((s.intereses || [])[0]);
-    return '<button class="sol" type="button" data-sol="' + s.id + '"><span class="temp ' + t + '" title="' + TEMP[t] + '"></span>' +
-      '<span class="sol-n"><b>' + esc(s.nombre || 'Sin nombre') + '</b><small' + (s.estado === 'nueva' && Date.now() - new Date(s.creada) > 864e5 ? ' class="tarde" title="Más de 24 h sin contactar"' : '') + '>' + esc(s.telefono) + ' · ' + hace(s.creada) + '</small></span>' +
-      '<span class="sol-p">' + esc(c ? c.corto : 'Sin formación decidida') + ' · ' + esc(MODO[s.modalidad] || 'Sin preferencia') + '<div class="chips">' + perfilTxt(s.perfil).map(function (p) { return '<span class="chip">' + esc(p) + '</span>'; }).join('') + '</div></span>' +
-      '<span class="sol-f"><small>' + esc(s.origen) + '</small></span><span class="estado e-' + s.estado + '">' + esc(ENOMBRE[s.estado] || s.estado) + '</span></button>';
-  }
-
-  function vSolicitudes() {
-    var l = I.solicitudes();
-    var opc = function (arr, sel, todo) { return '<option value="">' + todo + '</option>' + arr.map(function (v) { var val = Array.isArray(v) ? v[0] : v, et = Array.isArray(v) ? v[1] : v; return '<option value="' + esc(val) + '"' + (sel === val ? ' selected' : '') + '>' + esc(et) + '</option>'; }).join(''); };
-    var filtrada = l.filter(function (s) {
-      var pf = s.perfil || {};
-      if (filtros.estado === 'activas' && ['matriculada', 'descartada'].indexOf(s.estado) >= 0) return false;
-      if (filtros.estado && filtros.estado !== 'activas' && s.estado !== filtros.estado) return false;
-      if (filtros.modalidad && s.modalidad !== filtros.modalidad) return false;
-      if (filtros.experiencia && pf.experiencia !== filtros.experiencia) return false;
-      if (filtros.situacion && pf.situacion !== filtros.situacion) return false;
-      if (filtros.procedencia && zona(pf.procedencia) !== filtros.procedencia) return false;
-      if (filtros.curso && (s.intereses || []).indexOf(filtros.curso) < 0) return false;
-      if (filtros.origen && s.origen !== filtros.origen) return false;
-      if (filtros.q) { var h = I.norm([s.nombre, s.telefono, s.correo, pf.procedencia, s.mensaje, s.notas].join(' ')); if (h.indexOf(I.norm(filtros.q)) < 0) return false; }
-      return true;
-    }).sort(function (a, b) { return new Date(b.creada) - new Date(a.creada); });
-    $('#vista').innerHTML = '<h1>Solicitudes</h1><p class="sub">Todo el que pide orientación desde la web, el test, el asistente o WhatsApp, con su perfil.</p>' + cintaDemo() +
-      '<div class="filtros"><label class="oculto" for="fq">Buscar</label><input id="fq" type="search" placeholder="Buscar nombre, teléfono, ciudad…" value="' + esc(filtros.q) + '">' +
-      '<label class="oculto" for="fe">Estado</label><select id="fe" data-f="estado">' + opc([['activas', 'En curso']].concat(ESTADOS), filtros.estado, 'Todas') + '</select>' +
-      '<label class="oculto" for="fx">Experiencia</label><select id="fx" data-f="experiencia">' + opc(['Trabaja con animales', 'Estudios relacionados', 'Voluntariado o prácticas', 'Sin experiencia previa'], filtros.experiencia, 'Cualquier experiencia') + '</select>' +
-      '<label class="oculto" for="fs">Situación</label><select id="fs" data-f="situacion">' + opc([['Estudia', 'Estudia'], ['Trabaja', 'Trabaja'], ['Estudia y trabaja', 'Estudia y trabaja'], ['Ni estudia ni trabaja', 'Busca empleo']], filtros.situacion, 'Estudia o trabaja') + '</select>' +
-      '<label class="oculto" for="fp">De dónde</label><select id="fp" data-f="procedencia">' + opc(['Madrid y alrededores', 'Resto de España', 'Fuera de España', 'Sin decir'], filtros.procedencia, 'De cualquier sitio') + '</select>' +
-      '<label class="oculto" for="fm">Modalidad</label><select id="fm" data-f="modalidad">' + opc([['presencial', 'En la escuela'], ['telefono', 'Por teléfono'], ['video', 'Videollamada']], filtros.modalidad, 'Cualquier modalidad') + '</select>' +
-      '<label class="oculto" for="fc">Formación</label><select id="fc" data-f="curso">' + opc(F.cursos.map(function (c) { return [c.id, c.corto]; }), filtros.curso, 'Cualquier formación') + '</select>' +
-      (filtros.origen ? '<span class="chip">Llegan por: ' + esc(filtros.origen) + '</span>' : '') + '<button class="btn peque" type="button" data-limpia>Quitar filtros</button><button class="btn peque" type="button" data-csv><svg class="ico" aria-hidden="true"><use href="#i-bajar"/></svg>Excel (CSV)</button><span class="total">' + filtrada.length + ' de ' + l.length + '</span></div>' +
-      (filtrada.length ? '<div class="lista">' + filtrada.map(filaSol).join('') + '</div>' : '<p class="vacio">Ninguna solicitud con esos filtros.</p>');
-    $('#fq').addEventListener('input', function () { filtros.q = this.value; var p = this.selectionStart; vSolicitudes(); var n = $('#fq'); n.focus(); n.setSelectionRange(p, p); });
-  }
-  document.addEventListener('change', function (e) { var f = e.target.dataset && e.target.dataset.f; if (f && vista === 'solicitudes') { filtros[f] = e.target.value; vSolicitudes(); } });
-
-  function csv() {
-    var cab = ['Fecha', 'Nombre', 'Teléfono', 'Correo', 'Estado', 'Modalidad', 'Franja', 'Experiencia', 'Situación', 'De dónde', 'Formación', 'Origen', 'Orientación', 'Notas'];
-    var filas = I.solicitudes().map(function (s) {
-      var pf = s.perfil || {};
-      return [fecha(s.creada, true), s.nombre, s.telefono, s.correo, ENOMBRE[s.estado], MODO[s.modalidad] || '', s.franja, pf.experiencia, pf.situacion, pf.procedencia,
-        (s.intereses || []).map(function (i) { var c = curso(i); return c ? c.corto : i; }).join(' / '), s.origen, s.cita ? s.cita.fecha + ' ' + s.cita.hora : '', s.notas];
-    });
-    var txt = '﻿' + [cab].concat(filas).map(function (f) { return f.map(function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = 'solicitudes-instintia.csv'; a.click();
-  }
-
-  /* ---------- Ficha de una solicitud ---------- */
-  function abrirSol(id) {
-    var s = I.solicitudes().find(function (x) { return x.id === id; }); if (!s) return;
-    var pf = s.perfil || {}, t = temperatura(s);
-    var cursosTxt = (s.intereses || []).map(function (i) { var c = curso(i); return c ? c.corto : i; }).join(', ') || 'Aún no lo sabe';
-    var manana = new Date(); manana.setDate(manana.getDate() + 1);
-    var guion = '<b>Para la llamada:</b> ' + esc(s.nombre.split(' ')[0]) + ' ' + (pf.experiencia ? '(' + esc(pf.experiencia.toLowerCase()) + ')' : '') + (pf.situacion ? ', ' + esc(pf.situacion.toLowerCase()) : '') + (pf.procedencia ? ', de ' + esc(pf.procedencia) : '') + '. ' +
-      ((s.intereses || []).length ? 'Le interesa ' + esc(cursosTxt) + '. ' : 'No sabe qué formación: pregúntale con qué se ve trabajando. ') +
-      (pf.situacion === 'Trabaja' || pf.situacion === 'Estudia y trabaja' ? 'Trabaja: ofrécele la modalidad semipresencial si la formación la tiene. ' : '') +
-      (zona(pf.procedencia) === 'Resto de España' || zona(pf.procedencia) === 'Fuera de España' ? 'Vive lejos: cuéntale lo de «te recogemos» y la semipresencial. ' : '') +
-      (pf.experiencia === 'Sin experiencia previa' ? 'Empieza de cero: tranquilízale, la mayoría no pide estudios previos.' : '');
-    $('#cajon').innerHTML = '<div class="cajon-cab"><div><span class="estado e-' + s.estado + '">' + esc(ENOMBRE[s.estado]) + '</span> <span class="chip">' + TEMP[t] + '</span><h2>' + esc(s.nombre || 'Sin nombre') + '</h2><small style="color:var(--txt3)">' + esc(s.origen) + ' · ' + fecha(s.creada, true) + (s.ejemplo ? ' · ejemplo' : '') + '</small></div><button class="cerrar" type="button" data-cierra aria-label="Cerrar"><svg class="ico" aria-hidden="true"><use href="#i-cerrar"/></svg></button></div>' +
-      '<div class="acciones"><a class="btn" href="tel:+' + telLimpio(s.telefono) + '"><svg class="ico" aria-hidden="true"><use href="#i-telefono"/></svg>Llamar</a><a class="btn wa" href="https://wa.me/' + telLimpio(s.telefono) + '?text=' + encodeURIComponent(waTexto(s)) + '" target="_blank" rel="noopener" data-wa><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>' + (s.estado === 'cita' && s.cita ? 'Recordatorio por WhatsApp' : s.estado === 'orientada' ? 'Seguimiento por WhatsApp' : 'WhatsApp con mensaje') + '</a>' + (s.correo ? '<a class="btn" href="mailto:' + esc(s.correo) + '">Correo</a>' : '') + '</div>' +
-      '<p class="paso-sig"><span>Siguiente paso</span>' + esc(siguientePaso(s)) + '</p><p class="guion">' + guion + '</p>' +
-      '<dl class="datos"><dt>Teléfono</dt><dd>' + esc(s.telefono) + '</dd>' + (s.correo ? '<dt>Correo</dt><dd>' + esc(s.correo) + '</dd>' : '') +
-      '<dt>Orientación</dt><dd>' + esc(MODO[s.modalidad] || 'Sin preferencia') + (s.franja ? ' · por la ' + esc(s.franja.toLowerCase()) : '') + '</dd><dt>Le interesa</dt><dd>' + esc(cursosTxt) + '</dd>' +
-      '<dt>Experiencia</dt><dd>' + esc(pf.experiencia || '—') + '</dd><dt>Ahora mismo</dt><dd>' + esc(pf.situacion || '—') + '</dd><dt>De dónde</dt><dd>' + esc(pf.procedencia || '—') + '</dd>' +
-      (s.mensaje ? '<dt>Su mensaje</dt><dd>' + esc(s.mensaje) + '</dd>' : '') + (s.resumen ? '<dt>Conversación</dt><dd>' + esc(s.resumen) + '</dd>' : '') + '</dl>' +
-      '<div class="bloque-c"><h3>Estado</h3><div class="estados">' + ESTADOS.map(function (e) { return '<button type="button" data-estado="' + e[0] + '" aria-pressed="' + (s.estado === e[0]) + '">' + e[1] + '</button>'; }).join('') + '</div></div>' +
-      '<div class="bloque-c"><h3>Orientación</h3>' + (s.cita ? '<p>📅 <b>' + esc(new Date(s.cita.fecha + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })) + '</b> a las <b>' + esc(s.cita.hora) + '</b> · ' + esc(MODO[s.cita.modalidad] || '') + '</p>' : '') +
-      '<form class="cita-form" id="citaForm"><div class="campo"><label for="cF">Día</label><input id="cF" type="date" required value="' + (s.cita ? s.cita.fecha : manana.toISOString().slice(0, 10)) + '"></div><div class="campo"><label for="cH">Hora</label><input id="cH" type="time" required value="' + (s.cita ? s.cita.hora : (s.franja === 'Tarde' ? '17:00' : '11:00')) + '"></div>' +
-      '<div class="campo"><label for="cM">Cómo</label><select id="cM">' + Object.keys(MODO).map(function (k) { return '<option value="' + k + '"' + ((s.cita ? s.cita.modalidad : s.modalidad) === k ? ' selected' : '') + '>' + MODO[k] + '</option>'; }).join('') + '</select></div><button class="btn oro" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-cal"/></svg>' + (s.cita ? 'Cambiar' : 'Agendar') + '</button></form></div>' +
-      '<div class="bloque-c"><h3>Notas internas</h3><textarea id="notas" placeholder="Qué habéis hablado, qué le frena, cuándo volver a llamar…">' + esc(s.notas) + '</textarea><p><button class="btn peque" type="button" data-notas>Guardar notas</button></p></div>' +
-      '<div class="bloque-c"><h3>Historial</h3><ul class="historial">' + (s.historial || []).slice().reverse().map(function (h) { return '<li><time>' + fecha(h.fecha, true) + '</time>' + esc(h.txt) + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="bloque-c"><button class="btn peque peligro" type="button" data-borra>Borrar esta solicitud (derecho de supresión)</button></div>';
-    $('#cajon').dataset.id = s.id; $('#cajon').hidden = false; $('#velo').hidden = false;
-    $('#cajon .cerrar').focus();
-  }
-  function cerrarCajon() { $('#cajon').hidden = true; $('#velo').hidden = true; pintar(); }
-  $('#velo').addEventListener('click', cerrarCajon);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#cajon').hidden) cerrarCajon(); });
-  $('#cajon').addEventListener('click', function (e) {
-    var s = I.solicitudes().find(function (x) { return x.id === $('#cajon').dataset.id; }); if (!s) return;
-    var b = e.target.closest('button, a');
-    if (!b) return;
-    if (b.hasAttribute('data-cierra')) return cerrarCajon();
-    if (b.dataset.estado) { var antes = s.estado; s.estado = b.dataset.estado; guardarSol(s, 'Estado: ' + ENOMBRE[antes] + ' → ' + ENOMBRE[s.estado]); avisar('Estado guardado'); abrirSol(s.id); }
-    if (b.hasAttribute('data-notas')) { s.notas = $('#notas').value.slice(0, 2000); guardarSol(s, 'Notas actualizadas'); avisar('Notas guardadas'); }
-    if (b.hasAttribute('data-wa') && s.estado === 'nueva') { s.estado = 'contactada'; guardarSol(s, 'Contactada por WhatsApp desde el panel'); setTimeout(function () { abrirSol(s.id); }, 300); }
-    if (b.hasAttribute('data-borra') && confirmarBorrado(b)) { I.guardarSolicitudes(I.solicitudes().filter(function (x) { return x.id !== s.id; })); avisar('Solicitud borrada'); cerrarCajon(); }
-  });
-  /* Borrar pide un segundo clic (sin ventanas del navegador). */
-  function confirmarBorrado(b) { if (b.dataset.seguro) return true; b.dataset.seguro = '1'; b.textContent = 'Pulsa otra vez para borrar del todo'; return false; }
-  $('#cajon').addEventListener('submit', function (e) {
-    if (e.target.id !== 'citaForm') return;
-    e.preventDefault();
-    var s = I.solicitudes().find(function (x) { return x.id === $('#cajon').dataset.id; }); if (!s) return;
-    s.cita = { fecha: $('#cF').value, hora: $('#cH').value, modalidad: $('#cM').value };
-    if (['nueva', 'contactada'].indexOf(s.estado) >= 0) s.estado = 'cita';
-    guardarSol(s, 'Orientación ' + MODO[s.cita.modalidad].toLowerCase() + ' el ' + s.cita.fecha + ' a las ' + s.cita.hora);
-    avisar('Orientación agendada'); abrirSol(s.id);
-  });
-
-  /* ---------- Agenda ---------- */
-  function vAgenda() {
-    var hoy = new Date().toISOString().slice(0, 10);
-    var l = I.solicitudes().filter(function (s) { return s.cita && s.estado === 'cita'; }).sort(function (a, b) { return (a.cita.fecha + a.cita.hora).localeCompare(b.cita.fecha + b.cita.hora); });
-    var dias = {}; l.forEach(function (s) { (dias[s.cita.fecha] = dias[s.cita.fecha] || []).push(s); });
-    $('#vista').innerHTML = '<h1>Agenda de orientación</h1><p class="sub">Las orientaciones agendadas. Al terminar, márcala como hecha o «no vino».</p>' +
-      (l.length ? Object.keys(dias).map(function (d) {
-        return '<section class="dia"><h2>' + (d === hoy ? 'Hoy · ' : d < hoy ? 'Pasada · ' : '') + esc(new Date(d + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })) + '</h2>' +
-          dias[d].map(function (s) { var c = curso((s.intereses || [])[0]); return '<div class="cita"><time>' + esc(s.cita.hora) + '</time><div><b>' + esc(s.nombre) + '</b><small>' + esc(MODO[s.cita.modalidad]) + ' · ' + esc(c ? c.corto : 'Sin formación decidida') + ' · ' + esc(perfilTxt(s.perfil).join(' · ')) + '</small></div><div class="acciones" style="margin:0"><button class="btn peque" type="button" data-sol="' + s.id + '">Ficha</button><button class="btn peque oro" type="button" data-hecha="' + s.id + '">Hecha</button><button class="btn peque" type="button" data-novino="' + s.id + '">No vino</button></div></div>'; }).join('') + '</section>';
-      }).join('') : '<p class="vacio">No hay orientaciones agendadas. Agenda una desde la ficha de una solicitud.</p>');
-  }
-
-  /* ---------- Convocatorias (salen en la web y en el asistente) ---------- */
-  function vConvocatorias() {
-    var conv = I.leer('convocatorias', {});
-    $('#vista').innerHTML = '<h1>Convocatorias</h1><p class="sub">Fechas de inicio, plazo de inscripción y plazas. Lo que pongas aquí sale al momento en la web y en el asistente. Si lo dejas vacío, dicen «te lo confirmamos en la orientación».</p>' +
-      '<table class="tabla"><thead><tr><th>Formación</th><th>Empieza</th><th>Inscripción hasta</th><th>Plazas libres</th><th>Estado</th></tr></thead><tbody>' +
-      F.cursos.map(function (c) {
-        var v = conv[c.id] || {};
-        return '<tr data-c="' + c.id + '"><td class="nom"><b>' + esc(c.corto) + '</b><small>' + esc(F.bloques.find(function (b) { return b.id === c.bloque; }).corto) + '</small></td>' +
-          '<td data-et="Empieza"><input aria-label="Empieza ' + esc(c.corto) + '" data-k="inicio" maxlength="40" placeholder="p. ej. 12 de enero" value="' + esc(v.inicio || '') + '"></td>' +
-          '<td data-et="Inscripción hasta"><input aria-label="Inscripción hasta ' + esc(c.corto) + '" data-k="plazo" maxlength="40" placeholder="p. ej. 20 de diciembre" value="' + esc(v.plazo || '') + '"></td>' +
-          '<td class="num" data-et="Plazas libres"><input aria-label="Plazas libres ' + esc(c.corto) + '" data-k="plazas" type="number" min="0" max="200" value="' + esc(v.plazas == null ? '' : v.plazas) + '"></td>' +
-          '<td data-et="Estado"><select aria-label="Estado ' + esc(c.corto) + '" data-k="estado"><option value="">Sin publicar</option><option value="abierta"' + (v.estado === 'abierta' ? ' selected' : '') + '>Abierta</option><option value="cerrada"' + (v.estado === 'cerrada' ? ' selected' : '') + '>Cerrada</option></select></td></tr>';
-      }).join('') + '</tbody></table><p class="sub" style="margin-top:12px">Con 5 plazas o menos, la web pone «Últimas plazas»; con 0, «Plazas completas».</p>';
-  }
-  document.addEventListener('change', function (e) {
-    var tr = e.target.closest('tr[data-c]'); if (!tr || vista !== 'convocatorias') return;
-    var conv = I.leer('convocatorias', {}), id = tr.dataset.c, v = conv[id] || {};
-    v[e.target.dataset.k] = e.target.dataset.k === 'plazas' ? (e.target.value === '' ? '' : Math.max(0, parseInt(e.target.value, 10) || 0)) : e.target.value.trim();
-    if (!v.estado && (v.inicio || v.plazo)) { v.estado = 'abierta'; tr.querySelector('[data-k="estado"]').value = 'abierta'; }
-    if (!v.inicio && !v.plazo && v.plazas === '' && !v.estado) delete conv[id]; else conv[id] = v;
-    I.guardar('convocatorias', conv); avisar('Guardado: ya sale en la web');
-  });
-
-  /* ---------- Formaciones ---------- */
-  function vFormaciones() {
-    var vis = I.leer('cursos', {});
-    $('#vista').innerHTML = '<h1>Formaciones</h1><p class="sub">Qué se enseña en la web y cuáles salen destacadas en la portada (hasta 3).</p><table class="tabla"><thead><tr><th>Formación</th><th>En la web</th><th>Destacada</th></tr></thead><tbody>' +
-      F.cursos.map(function (c) {
-        var v = vis[c.id] || {};
-        return '<tr data-f="' + c.id + '"><td class="nom"><b>' + esc(c.nombre) + '</b><small>' + (c.horas ? c.horas + ' h · ' : '') + esc(c.modalidad) + '</small></td>' +
-          '<td data-et="En la web"><label class="interruptor"><input type="checkbox" data-k="visible"' + (v.oculto ? '' : ' checked') + '> Se ve</label></td>' +
-          '<td data-et="Destacada"><label class="interruptor"><input type="checkbox" data-k="destacado"' + ((typeof v.destacado === 'boolean' ? v.destacado : c.destacado) ? ' checked' : '') + '> Portada</label></td></tr>';
-      }).join('') + '</tbody></table>';
-  }
-  document.addEventListener('change', function (e) {
-    var tr = e.target.closest('tr[data-f]'); if (!tr || vista !== 'formaciones') return;
-    var vis = I.leer('cursos', {}), v = vis[tr.dataset.f] || {};
-    if (e.target.dataset.k === 'destacado' && e.target.checked) {
-      var yaDest = F.cursos.filter(function (c) { var x = vis[c.id] || {}; return c.id !== tr.dataset.f && (typeof x.destacado === 'boolean' ? x.destacado : c.destacado); }).length;
-      if (yaDest >= 3) { e.target.checked = false; avisar('Como mucho 3 en la portada: quita otra antes'); return; }
-    }
-    if (e.target.dataset.k === 'visible') v.oculto = !e.target.checked; else v.destacado = e.target.checked;
-    vis[tr.dataset.f] = v; I.guardar('cursos', vis); avisar('Guardado: ya sale en la web');
-  });
-
-  /* ---------- Preguntas que el asistente no supo contestar ---------- */
-  function vPreguntas() {
-    var l = I.sinRespuesta(), ap = I.leer('aprendidas', []);
-    $('#vista').innerHTML = '<h1>Preguntas sin respuesta</h1><p class="sub">Lo que preguntaron en la web y el asistente no sabía. Escribe la respuesta y la usará desde ya.</p>' +
-      (l.length ? l.map(function (p) { return '<div class="preg" data-p="' + p.id + '"><q>' + esc(p.texto) + '</q><small>' + p.veces + (p.veces > 1 ? ' veces' : ' vez') + ' · ' + hace(p.ultima) + '</small><label class="oculto" for="r' + p.id + '">Respuesta</label><textarea id="r' + p.id + '" placeholder="Respuesta que dará el asistente…"></textarea><div class="preg-acc"><button class="btn peque oro" type="button" data-ensena>Enseñar respuesta</button><button class="btn peque" type="button" data-descarta>Descartar</button></div></div>'; }).join('') : '<p class="vacio">Ninguna pregunta pendiente.</p>') +
-      (ap.length ? '<h2 style="font:400 28px/1 var(--fT);margin:28px 0 12px">Respuestas enseñadas</h2>' + ap.map(function (a, i) { return '<div class="preg"><q>' + esc(a.pregunta) + '</q><span>' + esc(a.respuesta) + '</span><div class="preg-acc"><button class="btn peque" type="button" data-olvida="' + i + '">Quitar</button></div></div>'; }).join('') : '');
-  }
-
-  /* ---------- Ajustes ---------- */
-  function vAjustes() {
-    var aj = I.leer('ajustes', {});
-    $('#vista').innerHTML = '<h1>Ajustes</h1><p class="sub">Textos de la web que cambian a menudo.</p><form class="ajustes" id="ajForm">' +
-      '<div class="campo"><label for="aAn">Barra de aviso (arriba de la web)</label><input id="aAn" maxlength="140" value="' + esc(aj.anuncio || F.anuncio) + '"></div>' +
-      '<div class="campo"><label for="aHo">Horario del equipo de orientación</label><input id="aHo" maxlength="140" aria-describedby="aHoAyuda" value="' + esc(aj.horarioOrientacion || F.horarioOrientacion) + '"><small id="aHoAyuda">Escríbelo así: «De lunes a viernes, de 10:00 a 14:00 y de 16:00 a 19:00». Con ese formato la web enseña «Orientadores disponibles ahora» o cuándo atendéis.</small><span id="aHoVer"></span></div>' +
-      '<p><button class="btn oro" type="submit">Guardar</button></p></form>' +
-      '<div class="bloque-c" style="max-width:640px"><h3>Datos de demostración</h3><p class="sub">Vuelve a cargar las solicitudes de ejemplo o empieza de cero en este navegador.</p><div class="acciones"><button class="btn peque" type="button" data-resiembra>Cargar ejemplos otra vez</button><button class="btn peque peligro" type="button" data-vacia>Borrar todo lo de este navegador</button></div></div>';
-    verHorario();
-  }
-  /* Vista previa del horario: lo que enseñará la web con ese texto. */
-  function verHorario() {
-    var n = document.getElementById('aHoVer'); if (!n) return;
-    var e = I.horarioEstado({ horarioOrientacion: $('#aHo').value });
-    n.className = 'hor-ver' + (e ? (e.abierto ? ' si' : '') : ' no');
-    n.textContent = e ? 'Así se verá ahora en la web: «' + e.texto + '»' : 'No entiendo este formato: la web no enseñará si estáis disponibles (el horario sí sale tal cual).';
-  }
-  document.addEventListener('input', function (e) { if (e.target.id === 'aHo') verHorario(); });
-
-  document.addEventListener('submit', function (e) {
-    if (e.target.id !== 'ajForm') return;
-    e.preventDefault();
-    I.guardar('ajustes', { anuncio: $('#aAn').value.trim(), horarioOrientacion: $('#aHo').value.trim() }); avisar('Guardado: ya sale en la web');
-  });
-
-  /* ---------- Clics generales de la vista ---------- */
-  $('#vista').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.sol) return abrirSol(b.dataset.sol);
-    if (b.dataset.ir) { vista = b.dataset.ir; return pintar(); }
-    if (b.dataset.filtra) {
-      filtros = { q: '', estado: '', modalidad: '', experiencia: '', situacion: '', procedencia: '', curso: '', origen: '' };
-      if (b.dataset.filtra === 'cursoNombre') { var c = F.cursos.find(function (x) { return x.corto === b.dataset.valor; }); filtros.curso = c ? c.id : ''; } else filtros[b.dataset.filtra] = b.dataset.valor;
-      vista = 'solicitudes'; return pintar();
-    }
-    if (b.hasAttribute('data-limpia')) { filtros = { q: '', estado: 'activas', modalidad: '', experiencia: '', situacion: '', procedencia: '', curso: '', origen: '' }; return vSolicitudes(); }
-    if (b.hasAttribute('data-csv')) return csv();
-    if (b.hasAttribute('data-borra-ejemplos')) { I.guardarSolicitudes(I.solicitudes().filter(function (s) { return !s.ejemplo; })); return pintar(); }
-    if (b.dataset.hecha || b.dataset.novino) {
-      var id = b.dataset.hecha || b.dataset.novino, s = I.solicitudes().find(function (x) { return x.id === id; });
-      if (s) { if (b.dataset.hecha) { s.estado = 'orientada'; guardarSol(s, 'Orientación hecha'); } else { s.estado = 'contactada'; guardarSol(s, 'No vino a la orientación: volver a llamar'); } avisar('Guardado'); pintar(); }
-      return;
-    }
-    var p = b.closest('[data-p]');
-    if (p && b.hasAttribute('data-ensena')) {
-      var r = p.querySelector('textarea').value.trim(); if (r.length < 3) { p.querySelector('textarea').focus(); return; }
-      var pr = I.sinRespuesta().find(function (x) { return x.id === p.dataset.p; });
-      I.guardar('aprendidas', I.leer('aprendidas', []).concat([{ pregunta: pr.texto.replace(/^Buscador: /, ''), respuesta: r.slice(0, 600) }]));
-      I.guardar('sinRespuesta', I.sinRespuesta().filter(function (x) { return x.id !== p.dataset.p; }));
-      avisar('El asistente ya lo sabe'); return pintar();
-    }
-    if (p && b.hasAttribute('data-descarta')) { I.guardar('sinRespuesta', I.sinRespuesta().filter(function (x) { return x.id !== p.dataset.p; })); return pintar(); }
-    if (b.dataset.olvida) { var ap = I.leer('aprendidas', []); ap.splice(Number(b.dataset.olvida), 1); I.guardar('aprendidas', ap); return pintar(); }
-    if (b.hasAttribute('data-resiembra')) { I.guardar('sembrado', false); I.guardarSolicitudes(I.solicitudes().filter(function (s) { return !s.ejemplo; })); sembrar(); avisar('Ejemplos cargados'); return pintar(); }
-    if (b.hasAttribute('data-vacia') && confirmarBorrado(b)) {
-      Object.keys(localStorage).filter(function (k) { return k.indexOf('instintia:') === 0; }).forEach(function (k) { localStorage.removeItem(k); });
-      I.guardar('sembrado', true); avisar('Todo borrado'); return pintar();
+  $('cont').addEventListener('click', async (e) => {
+    const t = e.target;
+    const ir = t.closest('[data-ir]'); if (ir) { irA(ir.dataset.ir); return; }
+    const chat = t.closest('[data-chat]'); if (chat && !t.closest('button:not([data-chat])')) { irA('conversaciones', chat.dataset.chat); return; }
+    const dia = t.closest('[data-dia]'); if (dia) { diaSel = dia.dataset.dia; pintar(true); return; }
+    const fi = t.closest('[data-fint]'); if (fi) { fInt = fi.dataset.fint; pintar(true); return; }
+    const fl = t.closest('[data-flog]'); if (fl) { fLog = fl.dataset.flog; pintar(true); return; }
+    const ct = t.closest('[data-tel]'); if (ct) { telSel = ct.dataset.tel; modoSim = !datos.contactos.find((c) => c.tel === telSel)?.derivado; refrescar(true); return; }
+    const md = t.closest('[data-modo]'); if (md) { modoSim = md.dataset.modo === 'sim'; pintar(true); $('texto')?.focus(); return; }
+    const sg = t.closest('[data-sug]'); if (sg) { escribirComoInteresado({ texto: sg.textContent }); return; }
+    const li = t.closest('[data-lista]'); if (li) { abrirLista(li.dataset.lista); return; }
+    const bt = t.closest('#chat [data-id]'); if (bt) { escribirComoInteresado({ id: bt.dataset.id, titulo: bt.dataset.titulo }); return; }
+    const re = t.closest('[data-reintentar]'); if (re) { hacer(() => kit('reintentar_mensaje', { tel: telSel, id: re.dataset.reintentar }), 'Mensaje entregado'); return; }
+    const rs = t.closest('[data-resolver]'); if (rs) { hacer(() => api('/api/aviso/resolver', { id: rs.dataset.resolver }), 'Marcado como hecho'); return; }
+    const rv = t.closest('[data-revisado]'); if (rv) { hacer(() => api('/api/sin-entender/revisado', { id: rv.dataset.revisado }), 'Quitada de la lista'); return; }
+    const en = t.closest('[data-ensenar]'); if (en) { const x = datos.sinEntender.find((y) => y.id === en.dataset.ensenar); $('ensEj').value = x?.texto || ''; $('ensIds').value = x?.id || ''; $('ensTx').focus(); $('cajaEnsenar').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    const a = t.closest('[data-a]'); if (!a) return;
+    const id = a.dataset.id;
+    switch (a.dataset.a) {
+      case 'atendida': case 'no_vino': return hacer(() => panelAcc({ accion: a.dataset.a, id }), a.dataset.a === 'atendida' ? 'Marcada como atendida' : 'Marcada: no vino');
+      case 'cancelar': { const r = datos.reservas.find((x) => x.id === id); if (!(await pregunta('¿Cancelar esta orientación?', r ? `${r.nombre}, ${diaLargo(r.fecha)} a las ${r.hora}. Le llegará un WhatsApp avisándole.` : '', 'Cancelar orientación', true))) return; return hacer(() => panelAcc({ accion: 'cancelar', id }), 'Orientación cancelada y avisada'); }
+      case 'cierre': return hacer(() => panelAcc({ accion: 'cierre', fecha: $('cierreFecha').value, motivo: $('cierreMotivo').value }), (r) => (r.afectadas ? `Día marcado. Hay ${r.afectadas} citas ese día: cancélalas para avisarles.` : 'Día marcado sin orientación'));
+      case 'cierre_borrar': return hacer(() => panelAcc({ accion: 'cierre_borrar', id }), 'Ese día vuelve a tener orientación');
+      case 'recordar': { const numeros = [...document.querySelectorAll('#cont input[data-n]:checked')].map((x) => x.dataset.n); if (!numeros.length) return toast('Marca a quién enviárselo', true); recordatorios = null; return hacer(() => api('/api/recordatorios', { numeros }), (r) => `${plural(r.enviados?.length || 0, 'recordatorio enviado', 'recordatorios enviados')}`); }
+      case 'anuncio': return hacer(() => panelAcc({ accion: 'anuncio', texto: $('novTexto').value, hasta: $('novHasta').value }), 'Novedad publicada: el asistente la dirá al saludar');
+      case 'anuncio_borrar': return hacer(() => panelAcc({ accion: 'anuncio_borrar', id }), 'Novedad quitada');
+      case 'aprender': { const ejemplos = $('ensEj').value.split('\n').map((x) => x.trim()).filter(Boolean); const ids = $('ensIds').value ? [$('ensIds').value] : []; return hacer(() => kit('aprender', { texto: $('ensTx').value, ejemplos, ids }), 'Aprendido: la próxima vez contestará eso'); }
+      case 'aprendida_borrar': return hacer(() => kit('aprendida_borrar', { id }), 'Respuesta quitada');
+      case 'conv': case 'conv_borrar': {
+        const art = a.closest('[data-curso]'); const v = (n) => art.querySelector(`[name=${n}]`).value;
+        const d = a.dataset.a === 'conv' ? { inicio: v('inicio'), plazo: v('plazo'), plazas: v('plazas'), estado: v('estado') } : {};
+        return hacer(() => panelAcc({ accion: 'convocatoria', curso: id, ...d }), a.dataset.a === 'conv' ? 'Guardado: el asistente ya lo dice' : 'Convocatoria vaciada');
+      }
+      case 'devolver': return hacer(() => api('/api/staff/devolver', { tel: telSel }), 'El asistente vuelve a contestar en este chat');
+      case 'nuevo': { try { const r = await api('/api/contacto', {}); telSel = r.tel; modoSim = true; await refrescar(true); $('texto')?.focus(); } catch (x) { toast(x.message, true); } return; }
+      default:
     }
   });
+  $('cont').addEventListener('change', (e) => {
+    const t = e.target;
+    if (t.id === 'fExp') { fExp = t.value; pintar(true); }
+    if (t.id === 'fSit') { fSit = t.value; pintar(true); }
+    if (t.dataset.oculto) hacer(() => panelAcc({ accion: 'curso_oculto', curso: t.dataset.oculto, oculto: !t.checked }), t.checked ? 'El asistente vuelve a ofrecerlo' : 'El asistente deja de ofrecerlo');
+    if (t.id === 'pausa') hacer(() => kit('pausar_bot', { pausado: !t.checked }), t.checked ? 'Asistente activo' : 'Asistente en pausa: todo pasa a una persona');
+  });
+  $('cont').addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.id === 'qInt') { qInt = t.value; pintar(true); }
+    if (t.id === 'qLog') { qLog = t.value; pintar(true); }
+    if (t.id === 'qChat') { qChat = t.value; pintar(true); }
+    if (t.id === 'texto') borradores[telSel] = t.value;
+  });
+  $('cont').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('tr.fila')) irA('conversaciones', e.target.dataset.chat); });
+  $('cont').addEventListener('submit', async (e) => {
+    if (e.target.id !== 'formChat') return; e.preventDefault();
+    const tx = $('texto').value.trim(); if (!tx) return;
+    $('texto').value = ''; borradores[telSel] = '';
+    const yo = datos.contactos.find((c) => c.tel === telSel);
+    if (yo && yo.canal !== 'whatsapp' && modoSim && !yo.derivado) return escribirComoInteresado({ texto: tx });
+    await hacer(() => api('/api/staff/mensaje', { tel: telSel, texto: tx }));
+    $('texto')?.focus();
+  });
+  $('soy').value = localStorage.getItem('instintia:soy') || '';
+  $('soy').addEventListener('change', () => localStorage.setItem('instintia:soy', $('soy').value.trim()));
+  $('reiniciar').addEventListener('click', async () => {
+    if (!(await pregunta('¿Volver a los datos de ejemplo?', 'Se borra lo que hayas probado (antes se guarda una copia).', 'Reiniciar', true))) return;
+    telSel = ''; recordatorios = null; await hacer(() => api('/api/reiniciar', {}), 'Datos de demostración repuestos');
+  });
 
-  if (sessionStorage.getItem('instintia:panel') === '1') abrirApp();
+  refrescar(true);
+  setInterval(() => { if (!document.hidden) refrescar(); }, 2500);
+  window.PANEL = { irA, refrescar, get datos() { return datos; } };
 })();

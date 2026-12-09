@@ -1,0 +1,83 @@
+// Prueba de punta a punta de la demostración, con un navegador de verdad y la web servida en local:
+//   1. en el móvil de la portada se pide la orientación (listas, botones y el perfil) y queda confirmada;
+//   2. en el panel aparece la persona, con su perfil, y la escuela pone una convocatoria;
+//   3. de vuelta en el móvil, el asistente ya dice esa fecha.
+// Uso: python -m http.server 8931  y  node pruebas/demo.mjs [http://127.0.0.1:8931]
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+
+const U = (process.argv[2] || 'http://127.0.0.1:8931').replace(/\/$/, '');
+const puppeteer = createRequire(path.join(execSync('npm root -g').toString().trim(), 'hyperframes', 'package.json'))('puppeteer-core');
+const buscar = () => {
+  const c = [process.env.CHROME || ''];
+  const pw = path.join(process.env.LOCALAPPDATA || '', 'ms-playwright');
+  if (fs.existsSync(pw)) for (const d of fs.readdirSync(pw).sort().reverse()) c.push(path.join(pw, d, 'chrome-headless-shell-win64', 'chrome-headless-shell.exe'));
+  const hf = path.join(os.homedir(), '.cache', 'hyperframes', 'chrome', 'chrome-headless-shell');
+  if (fs.existsSync(hf)) for (const d of fs.readdirSync(hf).sort().reverse()) c.push(path.join(hf, d, 'chrome-headless-shell-win64', 'chrome-headless-shell.exe'));
+  return c.find((x) => x && fs.existsSync(x));
+};
+const exe = buscar(); if (!exe) { console.log('Sin navegador: prueba omitida (pon CHROME=...)'); process.exit(0); }
+
+let fallos = 0; let total = 0;
+const ok = (c, n) => { total++; if (!c) fallos++; console.log(`  ${c ? '✓' : '✗'} ${n}`); };
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+const nav = await puppeteer.launch({ executablePath: exe, headless: true });
+const p = await nav.newPage();
+const errores = []; p.on('pageerror', (e) => errores.push(e.message));
+p.on('requestfailed', (r) => { if (r.url().startsWith(U)) errores.push(`no carga ${r.url()}`); });
+await p.setViewport({ width: 1366, height: 860 });
+await p.goto(`${U}/`, { waitUntil: 'networkidle0' });
+await p.evaluate(() => localStorage.clear()); await p.reload({ waitUntil: 'networkidle0' }); await espera(800);
+
+const ultimoBot = () => p.evaluate(() => { const m = [...document.querySelectorAll('#telChat .m.bot')].pop(); return { t: m?.textContent || '', lista: Boolean(m?.querySelector('[data-lista]:not([disabled])')), bts: [...(m?.querySelectorAll('[data-id]:not([disabled])') || [])].map((b) => b.textContent.trim()) }; });
+const escribir = async (t) => { await p.type('#telTexto', t); await p.keyboard.press('Enter'); await p.waitForFunction(() => !document.querySelector('.escribiendo'), { timeout: 8000 }); await espera(300); };
+const pulsar = async (txt) => { await p.evaluate((x) => [...document.querySelectorAll('#telChat .m.bot [data-id]:not([disabled])')].find((b) => b.textContent.trim() === x)?.click(), txt); await espera(400); await p.waitForFunction(() => !document.querySelector('.escribiendo'), { timeout: 8000 }); await espera(300); };
+
+// 1. el móvil de la portada
+ok(await p.$$eval('#telChat [data-sug]', (l) => l.length >= 3), 'el móvil enseña frases para empezar');
+await p.evaluate(() => [...document.querySelectorAll('#telChat [data-sug]')].find((b) => /orientación gratis/.test(b.textContent)).click());
+await p.waitForFunction(() => document.querySelectorAll('#telChat .m.bot').length > 0 && !document.querySelector('.escribiendo'), { timeout: 8000 }); await espera(300);
+ok(/orientación gratuita/i.test((await ultimoBot()).t), '«Quiero una orientación gratis» empieza la cita');
+let hecho = false;
+for (let i = 0; i < 16 && !hecho; i++) {
+  const u = await ultimoBot();
+  if (/confirmad/i.test(u.t) && !u.bts.includes('Confirmar')) { hecho = true; break; }
+  if (u.lista) {
+    await p.evaluate(() => [...document.querySelectorAll('#telChat [data-lista]:not([disabled])')].pop().click()); await espera(250);
+    await p.evaluate(() => { const f = [...document.querySelectorAll('.hoja [data-id]')]; (f.find((x) => /En la escuela|Me da igual/.test(x.textContent)) || f[0]).click(); });
+    await espera(400); await p.waitForFunction(() => !document.querySelector('.escribiendo'), { timeout: 8000 }); await espera(300);
+  } else if (u.bts.includes('Confirmar')) await pulsar('Confirmar');
+  else if (/nombre/i.test(u.t)) await escribir('Lucía Prueba');
+  else if (u.bts.length) await pulsar(u.bts[0]);
+  else break;
+}
+ok(hecho, 'la orientación queda confirmada en el móvil (listas, botones y perfil)');
+
+// 2. el panel la ve y la escuela pone una convocatoria
+await p.goto(`${U}/panel/#p=interesados`, { waitUntil: 'networkidle0' }); await espera(1200);
+await p.evaluate(() => window.PANEL.irA('interesados')); await espera(800);
+const fila = await p.$$eval('#cont tbody tr', (f) => f.map((x) => x.textContent).find((t) => /Lucía Prueba/.test(t)) || '');
+ok(/Orientación pedida/.test(fila), 'el panel la enseña en Interesados con la orientación pedida');
+ok(/Sin experiencia|Estudios|Voluntariado|Trabaja con animales/.test(fila), 'con el perfil que contó');
+await p.evaluate(() => window.PANEL.irA('formaciones')); await espera(800);
+await p.evaluate(() => { const a = document.querySelector('#cont [data-curso="atv"]'); a.querySelector('[name=inicio]').value = '12 de enero'; a.querySelector('[name=plazas]').value = '9'; a.querySelector('[data-a="conv"]').click(); });
+await espera(900);
+ok(/12 de enero/.test(await p.$eval('#cont [data-curso="atv"]', (e) => e.textContent)), 'Formaciones: la escuela guarda la fecha de inicio del ATV');
+
+// 3. el asistente ya lo sabe
+await p.goto(`${U}/`, { waitUntil: 'networkidle0' }); await espera(800);
+await escribir('¿Cuándo empieza el ATV?');
+ok(/12 de enero/.test((await ultimoBot()).t), 'de vuelta en el móvil, el asistente dice la fecha que puso la escuela');
+await escribir('¿cuánto cuesta?');
+ok(!/\d+\s?(€|euros)/.test((await ultimoBot()).t), 'y no se inventa un precio');
+
+// 4. en un móvil de verdad nada se sale a lo ancho
+await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); await p.reload({ waitUntil: 'networkidle0' }); await espera(500);
+ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'portada a 390 px: nada se sale a lo ancho');
+ok(!errores.length, `sin errores ni archivos que falten${errores.length ? `: ${errores.join(' | ')}` : ''}`);
+await nav.close();
+console.log(`\n${total - fallos} de ${total} comprobaciones de la demostración correctas${fallos ? ` · ${fallos} FALLOS` : ''}`);
+process.exit(fallos ? 1 : 0);

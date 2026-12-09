@@ -1,11 +1,11 @@
-# Web de Instintia (con asistente y panel de orientación) · ImpactWere
+# Demostración del asistente de WhatsApp de Instintia y su panel · ImpactWere
 
 <!-- Generado por _Montaje/claude_md.py de la carpeta de trabajo (repositorio impactwere/impactwere). No edites lo de arriba de
      «Notas propias»: cámbialo en ese script y vuelve a lanzarlo. Lo de «Notas propias» es tuyo y se conserva. -->
 
 - **Repositorio:** https://github.com/impactwere/instintia-web (público) · rama `main`
 - **Su sitio en la carpeta de trabajo:** `Proyectos/Instintia/WEB_instintia-web` (la marca `WEB_` dice qué es: web publicada)
-- **Qué es:** Web de Instintia con asistente y panel de orientación (demostración)
+- **Qué es:** Demostración del asistente de WhatsApp de Instintia y su panel (la escuela no quiere web)
 - **Publicado en:** https://impactwere.github.io/instintia-web/
 
 Responde siempre en español.
@@ -21,7 +21,7 @@ Responde siempre en español.
 
 ## 2. Al terminar cada cambio que funcione (obligatorio)
 
-1. Pruebas: node pruebas/revisar.mjs . && node pruebas/asistente.mjs && node pruebas/horario.mjs. **Si fallan, no se sube**: arregla o deshaz, y dilo.
+1. Pruebas: `npm run construir && node pruebas/revisar.mjs . && node pruebas/demo.mjs (con la web servida en el puerto 8931)`. **Si fallan, no se sube**: arregla o deshaz, y dilo.
 2. `git add` solo de los archivos que has tocado (nunca `git add .` a ciegas), `git commit -m "qué cambia y por qué"` y **`git push`**.
 3. `git status -sb` otra vez: no debe quedar `ahead` ni archivos sin guardar. Si el push se rechaza porque alguien subió antes: `git pull --rebase`, pruebas otra vez y `git push`.
 4. Di qué has cambiado, qué has comprobado y qué no.
@@ -32,15 +32,16 @@ Cambios grandes o arriesgados: rama (`git switch -c <nombre>`), `git push -u ori
 ## 3. Reglas de este repositorio
 
 - GitHub Pages: un push a `main` publica en https://impactwere.github.io/instintia-web/ (panel en `/panel/`).
-- Es una demostración: los datos van en el navegador (localStorage `instintia:`). Contraseña de demostración del panel en el README.
-- Los datos de la escuela están en `ficha.js` (una sola fuente). Fechas, plazas y precios no se inventan: se cargan desde el panel (Convocatorias).
+- La escuela no quiere web: esto es la **demostración del asistente de WhatsApp**. `js/bot.js` y `panel/` se generan desde `../BOT_instintia-bot` con `npm run construir` (no se editan aquí): si cambia el bot, construir, probar y subir los dos repositorios.
+- Todo funciona en el navegador (localStorage `instintia-fs:`), con datos inventados. El motor del bot queda público en este repositorio.
+- Fechas, plazas y precios no se inventan: los pone la escuela en el panel (Formaciones).
 - Lleva `noindex` hasta que la escuela la apruebe.
 - Datos reales de clientes: no se copian, no se pegan en herramientas externas y no se usan en pruebas ni simulaciones.
 - Las claves viven en `.env` (local) y en el servicio donde se despliega; aquí solo sus nombres. Si ves una clave en algo que se va a subir, para y avisa.
 
 ## 4. Comandos
 
-- `python -m http.server 8931` y abrir http://127.0.0.1:8931/ · `node pruebas/asistente.mjs` · `node pruebas/horario.mjs` · `node pruebas/revisar.mjs .` · barrido en navegador: ver README
+- `npm install` · `npm run construir` · `python -m http.server 8931` y abrir http://127.0.0.1:8931/ · `node pruebas/demo.mjs` · `node pruebas/revisar.mjs .` · `CHROME=<chrome.exe> node pruebas/barrido.mjs http://127.0.0.1:8931 --paginas index,panel/index`
 
 ## 5. El resto de ImpactWere
 
