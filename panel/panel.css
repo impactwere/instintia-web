@@ -27,11 +27,11 @@ a { color: var(--oro2); }
 .entrar-caja h1 { font: 400 40px/1 var(--fT); margin: 8px 0 0; }
 .entrar-caja p { margin: 0 0 8px; color: var(--txt2); }
 .entrar-caja label { text-align: left; font-weight: 700; }
-.entrar-caja input { background: #0f130d; border: 1px solid rgba(255, 255, 255, .16); border-radius: 12px; padding: 12px 14px; min-height: 48px; }
+.entrar-caja input { background: #0f130d; border: 1px solid rgba(255, 255, 255, .16); border-radius: 12px; padding: 12px 14px; min-height: 52px; }
 .entrar-caja .btn { justify-content: center; min-height: 48px; }
 .clave-caja { position: relative; }
 .clave-caja input { width: 100%; padding-right: 84px; }
-.ver-clave { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-height: 36px; min-width: 64px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--linea); background: rgba(255, 255, 255, .04); color: var(--txt2); font-weight: 700; font-size: 13px; }
+.ver-clave { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); min-height: 44px; min-width: 64px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--linea); background: rgba(255, 255, 255, .04); color: var(--txt2); font-weight: 700; font-size: 13px; }
 .ver-clave:hover { color: #fff; border-color: rgba(234, 184, 67, .5); }
 .volver-web { color: var(--txt2); font-weight: 700; font-size: 14px; padding: 10px; justify-self: center; }
 .volver-web:hover { color: var(--oro2); }
