@@ -224,7 +224,8 @@ td small{display:block;color:var(--suave)}
 
 /* ---------- actividad ---------- */
 .dia-log{margin-bottom:14px}
-.dia-log h4{margin:0 0 6px;font-size:13px;color:var(--suave);text-transform:capitalize}
+.dia-log h4{margin:0 0 6px;font-size:13px;color:var(--suave)}
+.dia-log h4::first-letter{text-transform:uppercase}
 .lg{display:grid;grid-template-columns:52px 104px minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:10px;align-items:baseline;font-size:13.5px}
 .lg:nth-child(odd){background:var(--capa2)}
 .lg time{color:var(--tenue);font-variant-numeric:tabular-nums}

@@ -349,7 +349,7 @@
   const TLOG = { cita: ['Orientación', '#3fbf7f'], cambio: ['Cambio', '#5aa7f0'], cancelacion: ['Cancelación', '#f0645a'], atendida: ['Atendida', '#3fbf7f'], no_vino: ['No vino', '#f0645a'], regla: ['A una persona', '#f0a73c'], convocatoria: ['Formaciones', '#a3d65c'], novedad: ['Novedad', '#eab843'], cierre: ['Día cerrado', '#94a3b8'], aprendida: ['Asistente', '#a78bfa'], recordatorio: ['Recordatorio', '#5aa7f0'], sistema: ['Sistema', '#94a3b8'], traspaso: ['Traspaso', '#f0a73c'] };
   function vistaActividad() {
     const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    const ops = datos.operaciones.filter((o) => (fLog === 'todo' || o.tipo === fLog) && (!qLog || norm(`${o.detalle} ${o.nombre} ${o.quien}`).includes(norm(qLog)))).slice(0, 400);
+    const ops = [...datos.operaciones].sort((a, b) => b.ts - a.ts).filter((o) => (fLog === 'todo' || o.tipo === fLog) && (!qLog || norm(`${o.detalle} ${o.nombre} ${o.quien}`).includes(norm(qLog)))).slice(0, 400);
     const tipos = [...new Set(datos.operaciones.map((o) => o.tipo))];
     const dias = []; for (const o of ops) { const d = isoDe(o.ts); let g = dias.at(-1); if (!g || g.d !== d) dias.push(g = { d, l: [] }); g.l.push(o); }
     return `<div class="filtros"><div class="chips" role="group" aria-label="Tipo"><button type="button" data-flog="todo" aria-pressed="${fLog === 'todo'}">Todo</button>${tipos.map((t) => `<button type="button" data-flog="${esc(t)}" aria-pressed="${fLog === t}">${esc((TLOG[t] || [t])[0])}</button>`).join('')}</div><input type="search" id="qLog" class="buscar" placeholder="Buscar" value="${esc(qLog)}" aria-label="Buscar en la actividad"></div>
