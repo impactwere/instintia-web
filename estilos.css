@@ -244,6 +244,7 @@ h1 span { color: var(--oro); }
 /* ---------- Formulario de orientación ---------- */
 .orienta { background: radial-gradient(900px 500px at 85% 10%, rgba(234, 184, 67, .14), transparent 60%), var(--bg); }
 .orienta-env { display: grid; grid-template-columns: .9fr 1.1fr; gap: 56px; align-items: start; }
+@media (min-width: 1101px) and (min-height: 760px) { .orienta-txt { position: sticky; top: calc(var(--cabAlto) + 24px); } }
 .lista-ok { list-style: none; padding: 0; margin: 26px 0; display: grid; gap: 10px; }
 .lista-ok li { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; }
 .lista-ok .ico { color: var(--oro); margin-top: 3px; }
