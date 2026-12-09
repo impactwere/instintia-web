@@ -123,7 +123,7 @@
           if (c) return '<b>' + esc(c.corto) + '</b>: ' + esc(c.duracion) + (c.horas ? ' (' + c.horas + ' horas).' : '');
           return 'Depende de la formación: los programas superiores son de 700 horas (unos 5-6 meses de clases y de 1 a 3 meses de prácticas), Herpetología 350 h, AGAN0312 500 h, ATV 660 h y Bienestar en el transporte, 20 h en una semana. ¿Cuál te interesa?';
         case 'practicas':
-          return 'Sí: <b>todas las formaciones incluyen prácticas presenciales en centros reales</b> (zoológicos, acuarios, centros de recuperación y proyectos de conservación), y estás en contacto con animales desde el primer día. También hay convenios de prácticas internacionales.';
+          return '<b>Todas las formaciones incluyen prácticas presenciales en centros reales</b> (zoológicos, acuarios, centros de recuperación y proyectos de conservación), y estás en contacto con animales desde el primer día. También hay convenios de prácticas internacionales.';
         case 'oficial':
           if (c) return c.oficial ? '<b>' + esc(c.corto) + '</b> es oficial: ' + esc(c.oficial.toLowerCase()) + ' (' + esc(c.codigo) + '), con validez en toda España.' : '<b>' + esc(c.corto) + '</b> es una titulación propia: ' + esc(c.titulo);
           return 'Cinco formaciones son oficiales, con validez en toda España: Cuidados de animales salvajes (AGAN0312), ATV (AGA488_3), Instructor de perros de asistencia (FPE nivel III), Educación ambiental + rastreo (FPE) y Bienestar en el transporte (AGAN001PO). El resto son titulaciones propias avaladas por entidades como Chelonia, la AEA o Faunia.';

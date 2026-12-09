@@ -425,7 +425,10 @@ h1 span { color: var(--oro); }
   .fl-pill { width: 48px; height: 48px; padding: 0; justify-content: center; }
   .fl-wa { width: 52px; height: 52px; }
   .fl-chat { height: 52px; padding: 0 18px; font-size: 15.5px; }
-  #chat { right: 8px; left: 8px; width: auto; bottom: 74px; height: calc(100svh - 92px); }
+  /* Móvil: el asistente a pantalla completa y sin los botones flotantes encima (se cierra con su ✕). */
+  #chat { inset: 0; width: auto; height: 100svh; max-height: none; border-radius: 0; border: 0; }
+  body:has(#chat:not([hidden])) #flot { display: none; }
+  body:has(#chat:not([hidden])) { overflow: hidden; }
   .pop { right: 12px; bottom: 76px; }
   /* Mientras se ve la portada, los flotantes en pequeño (W0058) */
   body.en-portada #flot .fl-pill, body.en-portada #flot .fl-wa { opacity: 0; pointer-events: none; transform: scale(.6); }
