@@ -10,7 +10,7 @@
   --fT: 'Bebas Neue', 'Archivo Narrow', Impact, sans-serif; --f: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--cabAlto) + 12px); -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--cabAlto) + 12px); scroll-padding-bottom: 96px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--txt); font: 400 16px/1.6 var(--f); overflow-x: hidden; }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--oro2); }
