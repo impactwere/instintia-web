@@ -389,6 +389,7 @@ h1 span { color: var(--oro); }
   .marca img { width: 40px; height: 40px; }
   .marca b { font-size: 26px; }
   .buscador { display: none; }
+  .buscador input { font-size: 16px; }
   .lupa-movil { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border: 1px solid rgba(255, 255, 255, .25); background: none; color: #fff; }
   body.busca-movil .buscador { display: flex; max-width: none; margin: 0; }
   body.busca-movil .marca, body.busca-movil .btn-cab.oro { display: none; }
@@ -498,7 +499,7 @@ h1 span { color: var(--oro); }
 }
 /* Móvil estrecho: el aviso en una línea y toda la barra es el enlace («Pídela aquí» queda para los lectores de pantalla) */
 @media (max-width: 400px) {
-  .anuncio p { position: relative; }
+  .anuncio p { position: relative; min-height: 44px; }
   .anuncio a { position: absolute; inset: 0; font-size: 0; color: transparent; padding: 0; margin: 0; }
   .anuncio [data-anuncio]::after { content: "  ›"; font-weight: 800; white-space: pre; }
 }
