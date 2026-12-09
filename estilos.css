@@ -448,3 +448,16 @@ h1 span { color: var(--oro); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Pantallas bajas (móvil en horizontal, W0060): sin aviso, flotantes en pequeño y sin tapar la portada */
+@media (max-height: 500px) and (orientation: landscape) {
+  .anuncio { display: none; }
+  #flot { right: 10px; bottom: 10px; gap: 8px; }
+  .fl-pill span { display: none; }
+  .fl-pill { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .fl-wa { width: 46px; height: 46px; }
+  .fl-chat { height: 46px; padding: 0 16px; font-size: 14.5px; }
+  body.en-portada #flot .fl-pill, body.en-portada #flot .fl-wa { opacity: 0; pointer-events: none; transform: scale(.6); }
+  #chat { inset: 0; width: auto; height: 100svh; max-height: none; border-radius: 0; border: 0; }
+  body:has(#chat:not([hidden])) #flot { display: none; }
+}
