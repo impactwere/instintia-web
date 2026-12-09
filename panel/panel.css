@@ -147,7 +147,12 @@ textarea { min-height: 80px; resize: vertical; }
 .tabla .nom b { display: block; }
 .tabla .nom small { color: var(--txt3); }
 .interruptor { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; cursor: pointer; }
-.interruptor input { width: 18px; height: 18px; accent-color: var(--oro); }
+.tabla td .interruptor input, .interruptor input { width: 20px; height: 20px; min-height: 0; padding: 0; accent-color: var(--oro); flex: none; }
+.interruptor { white-space: nowrap; }
+.campo small { color: var(--txt3); font-size: 12.5px; }
+.hor-ver { font-size: 13px; font-weight: 700; color: var(--oro2); }
+.hor-ver.si { color: var(--verde); }
+.hor-ver.no { color: var(--rojo); }
 .preg { background: var(--caja); border: 1px solid var(--linea); border-radius: 12px; padding: 14px; margin-bottom: 10px; display: grid; gap: 8px; }
 .preg q { font-weight: 700; quotes: '«' '»'; overflow-wrap: anywhere; }
 .preg small { color: var(--txt3); }

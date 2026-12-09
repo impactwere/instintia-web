@@ -312,6 +312,10 @@
   document.addEventListener('change', function (e) {
     var tr = e.target.closest('tr[data-f]'); if (!tr || vista !== 'formaciones') return;
     var vis = I.leer('cursos', {}), v = vis[tr.dataset.f] || {};
+    if (e.target.dataset.k === 'destacado' && e.target.checked) {
+      var yaDest = F.cursos.filter(function (c) { var x = vis[c.id] || {}; return c.id !== tr.dataset.f && (typeof x.destacado === 'boolean' ? x.destacado : c.destacado); }).length;
+      if (yaDest >= 3) { e.target.checked = false; avisar('Como mucho 3 en la portada: quita otra antes'); return; }
+    }
     if (e.target.dataset.k === 'visible') v.oculto = !e.target.checked; else v.destacado = e.target.checked;
     vis[tr.dataset.f] = v; I.guardar('cursos', vis); avisar('Guardado: ya sale en la web');
   });
@@ -329,10 +333,20 @@
     var aj = I.leer('ajustes', {});
     $('#vista').innerHTML = '<h1>Ajustes</h1><p class="sub">Textos de la web que cambian a menudo.</p><form class="ajustes" id="ajForm">' +
       '<div class="campo"><label for="aAn">Barra de aviso (arriba de la web)</label><input id="aAn" maxlength="140" value="' + esc(aj.anuncio || F.anuncio) + '"></div>' +
-      '<div class="campo"><label for="aHo">Horario del equipo de orientación</label><input id="aHo" maxlength="140" value="' + esc(aj.horarioOrientacion || F.horarioOrientacion) + '"></div>' +
+      '<div class="campo"><label for="aHo">Horario del equipo de orientación</label><input id="aHo" maxlength="140" aria-describedby="aHoAyuda" value="' + esc(aj.horarioOrientacion || F.horarioOrientacion) + '"><small id="aHoAyuda">Escríbelo así: «De lunes a viernes, de 10:00 a 14:00 y de 16:00 a 19:00». Con ese formato la web enseña «Orientadores disponibles ahora» o cuándo atendéis.</small><span id="aHoVer"></span></div>' +
       '<p><button class="btn oro" type="submit">Guardar</button></p></form>' +
       '<div class="bloque-c" style="max-width:640px"><h3>Datos de demostración</h3><p class="sub">Vuelve a cargar las solicitudes de ejemplo o empieza de cero en este navegador.</p><div class="acciones"><button class="btn peque" type="button" data-resiembra>Cargar ejemplos otra vez</button><button class="btn peque peligro" type="button" data-vacia>Borrar todo lo de este navegador</button></div></div>';
+    verHorario();
   }
+  /* Vista previa del horario: lo que enseñará la web con ese texto. */
+  function verHorario() {
+    var n = document.getElementById('aHoVer'); if (!n) return;
+    var e = I.horarioEstado({ horarioOrientacion: $('#aHo').value });
+    n.className = 'hor-ver' + (e ? (e.abierto ? ' si' : '') : ' no');
+    n.textContent = e ? 'Así se verá ahora en la web: «' + e.texto + '»' : 'No entiendo este formato: la web no enseñará si estáis disponibles (el horario sí sale tal cual).';
+  }
+  document.addEventListener('input', function (e) { if (e.target.id === 'aHo') verHorario(); });
+
   document.addEventListener('submit', function (e) {
     if (e.target.id !== 'ajForm') return;
     e.preventDefault();
