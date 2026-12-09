@@ -11,8 +11,8 @@ img{max-width:100%;height:auto;display:block}
 a{color:var(--oro2)}
 :focus-visible{outline:2px solid var(--oro);outline-offset:3px;border-radius:8px}
 .env{max-width:1200px;margin:0 auto;padding:0 22px}
-.saltar{position:absolute;left:8px;top:8px;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;background:var(--oro);color:#111;padding:0;border-radius:8px;z-index:50}
-.saltar:focus{width:auto;height:auto;clip-path:none;padding:8px 12px}
+.saltar{position:absolute;left:8px;top:-80px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap;background:var(--oro);color:#111;padding:8px 14px;border-radius:8px;z-index:50;transition:top .15s}
+.saltar:focus{top:8px}
 .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:10px 16px;font-weight:700;text-decoration:none;border:1px solid var(--linea);color:var(--txt);background:var(--caja2);min-height:44px;transition:background-color .15s,transform .1s}
 .btn.p{background:var(--oro);border-color:var(--oro);color:#1a1405}
 .btn.p:hover{background:var(--oro2)}
