@@ -499,6 +499,6 @@ h1 span { color: var(--oro); }
 /* Móvil estrecho: el aviso en una línea y toda la barra es el enlace («Pídela aquí» queda para los lectores de pantalla) */
 @media (max-width: 400px) {
   .anuncio p { position: relative; }
-  .anuncio a { position: absolute; inset: 0; font-size: 0; color: transparent; padding: 0; }
+  .anuncio a { position: absolute; inset: 0; font-size: 0; color: transparent; padding: 0; margin: 0; }
   .anuncio [data-anuncio]::after { content: "  ›"; font-weight: 800; white-space: pre; }
 }
