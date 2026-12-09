@@ -42,3 +42,10 @@ node pruebas/horario.mjs        # «orientadores disponibles ahora»: se saca de
 node pruebas/revisar.mjs .       # revisión estática (enlaces, ids, imágenes, botones…)
 CHROME=<chrome.exe> node pruebas/barrido.mjs http://127.0.0.1:8931 --anchos 320,390,768,1366   # en un navegador de verdad
 ```
+
+## Vídeo de demostración
+
+`node video/grabar.mjs` (con `CHROME=<ruta de chrome.exe>`) graba la web de esta carpeta: la portada, el test, la ficha de un curso, el
+asistente cerrando una orientación y la solicitud llegando al panel. Sale en `../Vídeos/instintia-web.mp4`: unos 75 s, 1080p,
+música suave y sonidos bajos (la banda de `Plantillas/BASE_plantilla-citas/scripts/video/audio4.py`). Datos inventados.
+El vídeo no va a git: se sube desde la raíz con `python _Montaje/medios.py subir Proyectos__Instintia`.
