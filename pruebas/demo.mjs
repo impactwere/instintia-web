@@ -66,8 +66,12 @@ ok(hecho, 'la orientación queda confirmada en el móvil (listas, botones y perf
 await espera(800);
 ok(/^\d+$/.test(await badge('agenda')), `número de nuevo en Agenda (${await badge('agenda')})`);
 ok(/^\d+$/.test(await badge('interesados')), `número de nuevo en Interesados (${await badge('interesados')})`);
+await p.evaluate(() => window.PANEL.irA('agenda')); await espera(800);
+if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'demo-agenda.png') }); // CAPTURAS=<carpeta>: guarda cómo se ve
+ok(/Lucía Prueba/.test(await p.$eval('#cont', (e) => e.querySelector('.cita.es-nuevo')?.textContent || '')), 'al abrir Agenda, se ve el día de la orientación nueva y sale resaltada');
 await p.evaluate(() => window.PANEL.irA('interesados')); await espera(800);
 ok(!(await badge('interesados')), 'al abrir Interesados su número de nuevo se quita');
+ok(/Lucía Prueba/.test(await p.$eval('#cont', (e) => e.querySelector('tr.es-nuevo')?.textContent || '')), 'y la persona nueva sale resaltada');
 const fila = await p.$$eval('#cont tbody tr', (f) => f.map((x) => x.textContent).find((t) => /Lucía Prueba/.test(t)) || '');
 ok(/Orientación pedida/.test(fila), 'el panel la enseña en Interesados con la orientación pedida');
 ok(/Sin experiencia|Estudios|Voluntariado|Trabaja con animales/.test(fila), 'con el perfil que contó');

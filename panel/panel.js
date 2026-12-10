@@ -76,6 +76,16 @@
   };
   const nuevos = (sec) => { if (!visto?.[sec]) return []; const v = new Set(visto[sec]); return claves[sec]().filter((k) => !v.has(k)); };
   function marcarVisto(sec) { if (!claves[sec] || !datos) return; visto = visto || {}; visto[sec] = claves[sec](); try { localStorage.setItem(VISTO, JSON.stringify(visto)); } catch { /* sin almacenamiento */ } }
+  let recien = null; // { sec, claves }: lo nuevo que había al abrir la sección, para resaltarlo
+  function resaltarRecien() {
+    if (!recien || recien.sec !== pest || !recien.claves.size) return;
+    for (const k of recien.claves) {
+      const sel = pest === 'agenda' ? `.cita[data-cita="${CSS.escape(k)}"]` : pest === 'interesados' ? `tr[data-chat="${CSS.escape(k)}"]` : `.contacto[data-tel="${CSS.escape(k.split(':')[0])}"]`;
+      document.querySelector(`#cont ${sel}`)?.classList.add('es-nuevo');
+    }
+    // la primera vez, se lleva lo nuevo a la vista (puede estar abajo del todo)
+    if (!recien.mostrado) { recien.mostrado = true; const el = document.querySelector('#cont .es-nuevo'); if (el) setTimeout(() => el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }), 350); }
+  }
   let antes = null; // lo que había en la vuelta anterior, para avisar de lo que acaba de llegar
   function avisarNovedades() {
     if (!visto) { for (const k of Object.keys(claves)) marcarVisto(k); } // la primera vez, lo que ya había no cuenta como nuevo
@@ -182,7 +192,7 @@
       ? `<button class="btn bien chico" data-a="atendida" data-id="${esc(r.id)}">Atendida</button><button class="btn chico" data-a="no_vino" data-id="${esc(r.id)}">No vino</button>${conFecha ? `<button class="btn mal chico" data-a="cancelar" data-id="${esc(r.id)}">Cancelar</button>` : ''}`
       : `<span class="etq ${r.estado === 'atendida' ? 'bien' : 'mal'}">${r.estado === 'atendida' ? 'Atendida' : 'No vino'}</span>`;
     const inter = datos.interesados.find((i) => i.tel === r.tel);
-    return `<article class="cita ${esc(r.estado)}"><div class="hora">${esc(r.hora)}<small>${r.duracion || 30} min</small></div>
+    return `<article class="cita ${esc(r.estado)}" data-cita="${esc(r.id)}"><div class="hora">${esc(r.hora)}<small>${r.duracion || 30} min</small></div>
       <div><b>${esc(r.nombre)}</b> · ${modalidad(r.servicio)}${pasadaSinMarcar(r) ? ' <span class="etq aviso">¿Se atendió?</span>' : ''}${perfilChips(r.perfil || inter?.perfil, r.perfil?.interes || inter?.interes)}${r.notaCliente ? `<p class="nota-cita">📝 ${esc(r.notaCliente)}</p>` : ''}</div>
       <div class="acc">${acc}<button class="btn chico" data-chat="${esc(r.tel)}">Chat</button></div></article>`;
   }
@@ -432,6 +442,7 @@
     if ($('texto')) $('texto').value = borradores[telSel] || '';
     if (foco && $(foco.id)) { const el = $(foco.id); if (typeof foco.v === 'string' && el.value !== foco.v && el.type !== 'checkbox') el.value = foco.v; el.focus(); try { if (foco.s != null) el.setSelectionRange(foco.s, foco.s); } catch { /* */ } }
     const ch = $('chat'); if (ch) ch.scrollTop = ch.scrollHeight;
+    resaltarRecien();
   }
   let pidiendo = false;
   async function refrescar(forzar = false) {
@@ -445,6 +456,13 @@
   function irA(p, tel) {
     if (!SECCIONES.some(([id]) => id === p)) p = 'hoy'; // una pestaña que no existe (enlace viejo, error) no deja el panel roto
     if (p !== pest && window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' }); // otra pestaña empieza por arriba, no a media página
+    // lo nuevo de esa sección se resalta al abrirla (el número de la pestaña dice cuánto; esto dice cuál)
+    if (p !== pest && datos && claves[p]) {
+      recien = { sec: p, claves: new Set(nuevos(p)) };
+      // en la Agenda, se abre el día de la orientación nueva (puede no ser hoy)
+      const r = p === 'agenda' && datos.reservas.filter((x) => recien.claves.has(String(x.id))).sort((a, b) => `${a.fecha}${a.hora}`.localeCompare(`${b.fecha}${b.hora}`))[0];
+      if (r) diaSel = r.fecha;
+    } else if (p !== pest) recien = null;
     pest = p; localStorage.setItem('instintia:pest', p); history.replaceState(null, '', `#p=${p}`);
     if (tel) { telSel = tel; modoSim = !datos.contactos.find((c) => c.tel === tel)?.derivado; }
     huella = ''; refrescar(true);
