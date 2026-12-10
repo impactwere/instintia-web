@@ -315,3 +315,14 @@ tr.es-nuevo td:first-child b::after{content:"Nuevo";margin-left:6px;background:v
 #toast button{border:0;border-radius:8px;background:var(--nuevo);color:#fff;font-weight:800;padding:6px 14px;min-height:34px;flex:none}
 #toast button:hover{filter:brightness(1.08)}
 .caja:has(>.tabla-movil){overflow-x:auto}
+
+/* bienvenida de la primera visita (Hoy) */
+.bienv{background:linear-gradient(135deg,#1f6f500f,#1f6f5005);border:1px solid #1f6f5033;border-radius:var(--r);padding:16px 18px;margin:2px 0 18px;box-shadow:var(--sombra)}
+.bienv-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.bienv h3{margin:0;font-size:17px}
+.bienv ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;counter-reset:b}
+.bienv li{counter-increment:b;position:relative;padding-left:34px;color:var(--suave);font-size:14px;line-height:1.45}
+.bienv li::before{content:counter(b);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--oro);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.bienv li b{color:var(--tinta)}.bienv b.naranja{color:#a5410f}
+.bienv-pie{margin:12px 0 0;font-size:13px;color:var(--suave)}
+@media (max-width:900px){.bienv ol{grid-template-columns:1fr}}

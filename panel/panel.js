@@ -53,7 +53,9 @@
     hoy: ['Arriba, las cifras del día. Pulsa una para ir a su sección.', '«Para hacer ahora» son las cosas que esperan algo de ti: personas que piden hablar con alguien, orientaciones pasadas sin marcar y recordatorios de mañana.', 'A la derecha, las orientaciones de hoy. Al terminar cada una, pulsa «Atendida» o «No vino».'],
     agenda: ['Elige un día arriba. Cada orientación trae cómo es (en la escuela, por teléfono o por videollamada) y el perfil que contó la persona.', '«Chat» abre su conversación. «Cancelar» le avisa por WhatsApp.', 'Si un día no hay orientación (festivo, formación del equipo), márcalo en «Días sin orientación»: el asistente deja de dar huecos ese día.', 'La víspera, envía los recordatorios desde «Recordatorios de mañana».'],
     interesados: ['Aquí sale todo el que escribe, aunque no haya pedido cita: así sabes a quién volver a llamar.', 'Filtra por en qué punto está (solo ha escrito, con cita, orientado) o por su perfil.', 'Pulsa una persona para ver su conversación.', '«Descargar lista» guarda en un archivo de Excel las personas que ves con los filtros puestos (por ejemplo, las que solo han escrito, para llamarlas).'],
-    conversaciones: ['La lista de la izquierda son los chats; el punto naranja es que esa persona espera a alguien del equipo.', 'Para contestar tú, escribe abajo: el asistente se calla en ese chat hasta que pulses «Devolver al asistente».', 'En la demostración, «Escribo como el interesado» te deja probar el asistente como si fueras un futuro alumno.'],
+    conversaciones: window.INSTINTIA_DEMO_MOVIL
+      ? ['La lista son los chats; el punto naranja es que esa persona espera a alguien del equipo.', 'En la demostración, aquí solo se leen: para escribir como un futuro alumno, usa el móvil de la izquierda («Abrir este chat en el móvil»).', 'En el panel de verdad, escribes abajo para contestar tú: el asistente se calla en ese chat hasta que pulses «Devolver al asistente».']
+      : ['La lista de la izquierda son los chats; el punto naranja es que esa persona espera a alguien del equipo.', 'Para contestar tú, escribe abajo: el asistente se calla en ese chat hasta que pulses «Devolver al asistente».', 'En la demostración, «Escribo como el interesado» te deja probar el asistente como si fueras un futuro alumno.'],
     formaciones: ['Cuando abráis una convocatoria, escribe la fecha de inicio, el plazo y las plazas y pulsa «Guardar». El asistente lo dice al momento.', 'Si lo dejas vacío, el asistente dice que las fechas las da el equipo de orientación (nunca se inventa nada).', 'Con «El asistente lo ofrece» quitas un curso del catálogo sin borrarlo.'],
     asistente: ['«Preguntas sin respuesta»: lo que el asistente no supo contestar. Pulsa «Enseñar respuesta» y escribe qué debe decir.', '«Pausar el asistente»: todas las conversaciones pasan a una persona (por ejemplo, en vacaciones del equipo).', '«Novedades»: un aviso que el asistente da al saludar (jornada de puertas abiertas, nueva convocatoria…).'],
     cifras: ['El embudo: de cuántas personas escriben, cuántas cuentan su perfil, piden orientación y llegan a hacerla.', 'Abajo, el perfil de quien escribe y las formaciones que más interesan.', 'El mapa de calor enseña cuándo escribe la gente: lo que llega fuera de horario lo atiende el asistente.'],
@@ -108,6 +110,23 @@
   let telSel = ''; let modoSim = true; let huella = ''; let diaSel = ''; let fInt = 'todos'; let verInt = 40; let qInt = ''; let fExp = ''; let fSit = ''; let fLog = 'todo'; let qLog = ''; let qChat = ''; let recordatorios = null;
   const borradores = {}; // textos a medio escribir en el chat, por teléfono
   const guiaAbierta = {};
+  // Bienvenida: la primera vez, qué es el panel y cómo se lee (se cierra con «Entendido» y vuelve con «Ayuda»)
+  const VISTA_BIENV = 'instintia:bienvenida-vista';
+  let verBienvenida = !localStorage.getItem(VISTA_BIENV);
+  function bienvenida() {
+    if (!verBienvenida) return '';
+    const demo = DEMO_MOVIL;
+    return `<section class="bienv" aria-labelledby="bienvT">
+      <div class="bienv-cab"><h3 id="bienvT">Así funciona el panel</h3><button type="button" class="btn p chico" data-a="bienvOk">Entendido</button></div>
+      <ol>
+        <li><b>El asistente contesta solo</b> por WhatsApp a quien escribe: le habla de las formaciones, aprende su perfil y le reserva la orientación gratuita.${demo ? ' Pruébalo en el <b>móvil de la izquierda</b>.' : ''}</li>
+        <li><b>Aquí ves lo que pasa</b>, ordenado en pestañas. El número de cada pestaña dice cuántas cosas hay; en <b class="naranja">naranja</b>, lo nuevo desde la última vez que la abriste.</li>
+        <li><b>Lo único que te toca</b> está en «Para hacer ahora»: contestar a quien pide una persona, marcar las orientaciones y enviar los recordatorios.</li>
+        <li><b>¿Fechas, plazas o una respuesta nueva?</b> Ponlas en <b>Formaciones</b> o en <b>Asistente</b> y el asistente las dice al momento.</li>
+      </ol>
+      <p class="bienv-pie">Cada sección tiene su «¿Cómo se usa?». Esta ayuda vuelve con el botón <b>Ayuda</b> de arriba.</p>
+    </section>`;
+  }
 
   async function api(ruta, cuerpo) {
     const quien = $('soy').value.trim();
@@ -158,6 +177,11 @@
     if (recordatorios?.lista?.some((x) => !x.enviado)) l.push({ tipo: 'recordatorios', n: recordatorios.lista.filter((x) => !x.enviado).length });
     return l;
   };
+  const QUE_CUENTA = {
+    hoy: ['cosa por hacer hoy', 'cosas por hacer hoy'], agenda: ['orientación pendiente hoy', 'orientaciones pendientes hoy'],
+    interesados: ['interesado nuevo esta semana', 'interesados nuevos esta semana'], conversaciones: ['persona espera que le contestéis', 'personas esperan que les contestéis'],
+    asistente: ['pregunta sin respuesta', 'preguntas sin respuesta'],
+  };
   const cuenta = {
     hoy: () => tareas().length,
     agenda: () => citasDe(hoyISO()).filter((r) => r.estado === 'confirmada').length,
@@ -174,7 +198,8 @@
     $('pest').innerHTML = SECCIONES.map(([id, nom, c]) => {
       let n = cuenta[id](); const mal = n < 0; n = Math.abs(n);
       const nv = claves[id] && pest !== id ? nuevos(id).length : 0;
-      const badge = mal && n ? `<span class="n mal" aria-label="${n} pendientes">${n}</span>` : nv ? `<span class="n nuevo" aria-label="${nv} ${nv === 1 ? 'nuevo' : 'nuevos'}">${nv}</span>` : n ? `<span class="n" aria-label="${n} pendientes">${n}</span>` : '';
+      const qc = QUE_CUENTA[id]; const dice = qc ? `${n} ${n === 1 ? qc[0] : qc[1]}` : `${n} pendientes`;
+      const badge = mal && n ? `<span class="n mal" title="${dice}" aria-label="${dice}">${n}</span>` : nv ? `<span class="n nuevo" title="${nv} ${nv === 1 ? 'novedad' : 'novedades'} desde la última vez que lo miraste" aria-label="${nv} ${nv === 1 ? 'nuevo' : 'nuevos'}">${nv}</span>` : n ? `<span class="n" title="${dice}" aria-label="${dice}">${n}</span>` : '';
       const salta = nv > (ultimosNuevos[id] || 0); ultimosNuevos[id] = nv;
       return `<button role="tab" type="button" id="t-${id}" data-p="${id}" style="--c:${c}" aria-selected="${pest === id}" aria-controls="cont"${salta ? ' class="salta"' : ''}><span class="ico">${ICO[id]}</span>${nom}${badge}</button>`;
     }).join('');
@@ -214,13 +239,13 @@
       if (x.tipo === 'aviso') {
         const a = x.a; const queja = a.tipo === 'queja'; const quien = a.nombre && a.nombre !== 'Número nuevo' ? a.nombre : telBonito(a.tel || '');
         return `<div class="tarea" style="--c:${queja ? 'var(--mal)' : 'var(--aviso)'}"><div class="t"><b>${queja ? 'Queja: contestar' : a.tipo === 'cierre' ? 'Día sin orientación con citas' : a.tipo === 'envio' ? 'Mensaje sin entregar' : (a.tema ? `${esc(quien)}: ${esc(a.tema)}` : `${esc(quien)} quiere hablar con alguien`)}</b><p>${esc(a.texto.split('\n')[0].slice(0, 200))} · ${hace(a.ts)}${a.responsable ? ` · lo lleva ${esc(a.responsable)}` : ''}</p></div>
-          <div class="acc">${a.tel ? `<button class="btn p chico" data-chat="${esc(a.tel)}">Contestar</button>` : ''}<button class="btn chico" data-resolver="${esc(a.id)}">Hecho</button></div></div>`;
+          <div class="acc">${a.tel ? `<button class="btn p chico" data-chat="${esc(a.tel)}">${DEMO_MOVIL ? 'Ver el chat' : 'Contestar'}</button>` : ''}<button class="btn chico" data-resolver="${esc(a.id)}">Hecho</button></div></div>`;
       }
       if (x.tipo === 'marcarVarias') return `<div class="tarea" style="--c:var(--oro)"><div class="t"><b>${x.rs.length} orientaciones sin marcar</b><p>${x.rs.slice(0, 2).map((r) => `${esc(r.nombre)} (${esc(r.hora)})`).join(', ')} y ${plural(x.rs.length - 2, 'más', 'más')}. Márcalas al terminar cada una: así las estadísticas salen bien.</p></div><div class="acc"><button class="btn p chico" data-ir="agenda">Marcar en la agenda</button></div></div>`;
       if (x.tipo === 'marcar') return `<div class="tarea" style="--c:var(--oro)"><div class="t"><b>¿Se atendió a ${esc(x.r.nombre)}?</b><p>Orientación de las ${esc(x.r.hora)} · ${esc(MOD[x.r.servicio] || '')}</p></div><div class="acc"><button class="btn bien chico" data-a="atendida" data-id="${esc(x.r.id)}">Atendida</button><button class="btn chico" data-a="no_vino" data-id="${esc(x.r.id)}">No vino</button></div></div>`;
       return `<div class="tarea" style="--c:#2f6fd0"><div class="t"><b>Recordatorios de mañana</b><p>${plural(x.n, 'persona tiene', 'personas tienen')} orientación mañana y aún no se les ha recordado.</p></div><div class="acc"><button class="btn p chico" data-ir="agenda" data-recordar>Revisar y enviar</button></div></div>`;
     };
-    return `<p class="hola"><b>${saludo()}</b> ${t0.length ? `Tienes ${plural(t0.length, 'cosa', 'cosas')} por hacer.` : 'Todo al día: el asistente se encarga del resto.'}</p>
+    return `${bienvenida()}<p class="hola"><b>${saludo()}</b> ${t0.length ? `Tienes ${plural(t0.length, 'cosa', 'cosas')} por hacer.` : 'Todo al día: el asistente se encarga del resto.'}</p>
       <div class="kpis">
         ${kpi('#1f6f50', ICO.hoy, hoy.length, `Orientaciones hoy${hoy.length ? ` · ${hoy.filter((r) => r.estado !== 'confirmada').length} hechas` : ''}`, 'agenda')}
         ${kpi('#c23f7c', ICO.interesados, nuevos, 'Interesados nuevos esta semana', 'interesados')}
@@ -523,6 +548,7 @@
         return hacer(() => panelAcc({ accion: 'convocatoria', curso: id, ...d }), a.dataset.a === 'conv' ? 'Guardado: el asistente ya lo dice' : 'Convocatoria vaciada');
       }
       case 'devolver': return hacer(() => api('/api/staff/devolver', { tel: telSel }), 'El asistente vuelve a contestar en este chat');
+      case 'bienvOk': { verBienvenida = false; try { localStorage.setItem(VISTA_BIENV, '1'); } catch { /* sin almacenamiento */ } huella = ''; pintar(true); return; }
       case 'enmovil': { window.dispatchEvent(new CustomEvent('instintia:abrir-en-movil', { detail: { tel: telSel } })); return; }
       case 'nuevo': { try { const r = await api('/api/contacto', {}); telSel = r.tel; modoSim = true; await refrescar(true); $('texto')?.focus(); } catch (x) { toast(x.message, true); } return; }
       default:
@@ -554,6 +580,7 @@
   });
   $('soy').value = localStorage.getItem('instintia:soy') || '';
   $('soy').addEventListener('change', () => localStorage.setItem('instintia:soy', $('soy').value.trim()));
+  $('ayuda').addEventListener('click', () => { verBienvenida = true; if (pest !== 'hoy') irA('hoy'); else { huella = ''; pintar(true); } setTimeout(() => document.querySelector('.bienv')?.scrollIntoView({ block: 'nearest' }), 50); });
   $('reiniciar').addEventListener('click', async () => {
     if (!(await pregunta('¿Volver a los datos de ejemplo?', 'Se borra lo que hayas probado (antes se guarda una copia).', 'Reiniciar', true))) return;
     telSel = ''; recordatorios = null; await hacer(() => api('/api/reiniciar', {}), 'Datos de demostración repuestos');
