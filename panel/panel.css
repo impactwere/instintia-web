@@ -209,6 +209,8 @@ td small{display:block;color:var(--suave)}
 
 /* ---------- estadísticas ---------- */
 .embudo{display:grid;gap:8px}
+.resumen-embudo{margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--capa2);color:var(--suave);font-size:14px;line-height:1.5}
+.resumen-embudo b{color:var(--tinta)}
 .embudo .paso{display:grid;grid-template-columns:170px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:13.5px}
 .barra-h{height:26px;border-radius:7px;background:var(--capa2);overflow:hidden}
 .barra-h i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,var(--c,var(--oro)),color-mix(in srgb,var(--c,var(--oro)) 70%,#fff));transform-origin:left;animation:crece .7s var(--ease) both}
