@@ -184,11 +184,11 @@ Mapa: https://maps.google.com/?q=${encodeURIComponent(`${u.direccion} ${u.ciudad
 ${i.nombre} con ${G(o.prof).nombre}
 📅 Ahora: ${$e(D(o.fecha))} a las *${o.hora}*
 (La del ${D(r.fecha)} a las ${r.hora} queda anulada.)`,[["m_mis","Mis citas"],["m_menu_inicio","Menú"]])];let s=p.clientes[a]||={nombre:o.nombre,citas:0,visitas:0,alta:Date.now()};return s.nombre=o.nombre,s.citas=(s.citas||0)+1,o.perfil&&(s.perfil={...s.perfil||{},...o.perfil}),J("cita",{tel:a,nombre:o.nombre,detalle:`${i.nombre} con ${G(o.prof).nombre}, ${D(o.fecha)} a las ${o.hora} (${i.duracion} min, ${oe(i)})`}),T(),[E(`✅ *Cita confirmada*
-${i.nombre} con ${G(o.prof).nombre}
+${i.nombre}${u.perfilObligatorio&&!i.precio?" (gratis)":""} con ${G(o.prof).nombre}
 📅 ${$e(D(o.fecha))} a las *${o.hora}* (${i.duracion} min)${o.nombre?`
 👤 A nombre de ${o.nombre}`:""}${o.nota?`
 📝 ${o.nota}`:""}
-${i.confirmacion||`📍 ${u.direccion}`}
+${o.telLlamada&&i.id==="telefono"?`📞 Te llamamos al ${o.telLlamada} a esa hora.`:i.confirmacion||`📍 ${u.direccion}`}
 
 Si te surge algo, cámbiala o cancélala desde *Mis citas* para dejar el hueco a otra persona.${o.siguiente?`
 
