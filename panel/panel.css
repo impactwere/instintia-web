@@ -273,6 +273,9 @@ dialog.pide .b{display:flex;gap:8px;justify-content:flex-end}
   .tabla-movil td:has(> .vacia:only-child){display:none}
   .lg{grid-template-columns:46px minmax(0,1fr)}
   .lg .tipo{display:none}
+  .filtros select,.filtros .buscar{flex:1 1 calc(50% - 8px);min-width:0}
+  .filtros .buscar{flex-basis:100%;width:100%;max-width:none}
+  .filtros .btn.chico{flex:1 1 100%;justify-content:center;text-align:center}
 }
 @media (max-width:380px){
   .barra h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
