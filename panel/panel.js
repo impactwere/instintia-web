@@ -64,7 +64,7 @@
   const LOCAL = window.INSTINTIA_API || null; // demo publicada: el motor del bot corre en el navegador
   let datos = null; let pest = new URLSearchParams(location.hash.slice(1)).get('p') || localStorage.getItem('instintia:pest') || 'hoy';
   if (!SECCIONES.some(([id]) => id === pest)) pest = 'hoy';
-  let telSel = ''; let modoSim = true; let huella = ''; let diaSel = ''; let fInt = 'todos'; let qInt = ''; let fExp = ''; let fSit = ''; let fLog = 'todo'; let qLog = ''; let qChat = ''; let recordatorios = null;
+  let telSel = ''; let modoSim = true; let huella = ''; let diaSel = ''; let fInt = 'todos'; let verInt = 40; let qInt = ''; let fExp = ''; let fSit = ''; let fLog = 'todo'; let qLog = ''; let qChat = ''; let recordatorios = null;
   const borradores = {}; // textos a medio escribir en el chat, por teléfono
   const guiaAbierta = {};
 
@@ -223,8 +223,8 @@
       <select id="fSit" aria-label="Estudia o trabaja" style="max-width:190px"><option value="">Estudia o trabaja</option>${ops('situacion').map((x) => `<option ${x === fSit ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
       <input type="search" id="qInt" class="buscar" placeholder="Buscar nombre, curso o ciudad" value="${esc(qInt)}" aria-label="Buscar interesados"></div>
       <div class="caja">${l.length ? `<table class="tabla-movil"><thead><tr><th>Persona</th><th>Perfil</th><th>Punto</th><th>Orientación</th><th>Último mensaje</th></tr></thead><tbody>
-        ${l.slice(0, 300).map((i) => `<tr class="fila" data-chat="${esc(i.tel)}" tabindex="0"><td><b>${esc(i.nombre)}</b><small>${esc(telBonito(i.tel))}</small></td><td>${perfilChips(i.perfil, i.interes) || '<small>Aún no lo ha contado</small>'}</td><td>${fase(i.fase)}${i.derivado ? ' <span class="etq aviso">Espera persona</span>' : ''}</td><td>${i.proxima ? `${esc(diaCorto(i.proxima.fecha))} · ${esc(i.proxima.hora)}<small>${esc(MOD[i.proxima.servicio] || '')}</small>` : '<small class="vacia">—</small>'}</td><td>${esc(hace(i.ultimo))}<small>${i.mensajes ? plural(i.mensajes, 'mensaje', 'mensajes') : 'reservada sin chat'}</small></td></tr>`).join('')}
-      </tbody></table>` : '<div class="vacio"><b>Nadie con esos filtros</b>Prueba a quitar alguno.</div>'}</div>`;
+        ${l.slice(0, verInt).map((i) => `<tr class="fila" data-chat="${esc(i.tel)}" tabindex="0"><td><b>${esc(i.nombre)}</b><small>${esc(telBonito(i.tel))}</small></td><td>${perfilChips(i.perfil, i.interes) || '<small>Aún no lo ha contado</small>'}</td><td>${fase(i.fase)}${i.derivado ? ' <span class="etq aviso">Espera persona</span>' : ''}</td><td>${i.proxima ? `${esc(diaCorto(i.proxima.fecha))} · ${esc(i.proxima.hora)}<small>${esc(MOD[i.proxima.servicio] || '')}</small>` : '<small class="vacia">—</small>'}</td><td>${esc(hace(i.ultimo))}<small>${i.mensajes ? plural(i.mensajes, 'mensaje', 'mensajes') : 'sin mensajes en el chat'}</small></td></tr>`).join('')}
+      </tbody></table>${l.length > verInt ? `<div class="mas-filas"><button type="button" class="btn" data-masint>Ver ${Math.min(40, l.length - verInt)} más <small>(quedan ${l.length - verInt})</small></button></div>` : ''}` : '<div class="vacio"><b>Nadie con esos filtros</b>Prueba a quitar alguno.</div>'}</div>`;
   }
 
   // ---------------------------------------------------------------- CONVERSACIONES
@@ -360,7 +360,7 @@
   const VISTAS = { hoy: vistaHoy, agenda: vistaAgenda, interesados: vistaInteresados, conversaciones: vistaConversaciones, formaciones: vistaFormaciones, asistente: vistaAsistente, cifras: vistaCifras, actividad: vistaActividad };
   function huellaDe() {
     const d = datos;
-    const base = { hoy: [d.avisos, d.reservas, d.derivados.length, d.sinEntender.length, recordatorios], agenda: [d.reservas, d.cierres, recordatorios, diaSel], interesados: [d.interesados, fInt, fExp, fSit],
+    const base = { hoy: [d.avisos, d.reservas, d.derivados.length, d.sinEntender.length, recordatorios], agenda: [d.reservas, d.cierres, recordatorios, diaSel], interesados: [d.interesados, fInt, fExp, fSit, verInt],
       conversaciones: [d.contactos, d.chat, telSel, modoSim, qChat], formaciones: [d.cursos], asistente: [d.sinEntender, d.aprendidas, d.anuncios, d.botPausado], cifras: [d.interesados, d.estadisticas?.kpi], actividad: [d.operaciones.length, fLog] }[pest];
     return JSON.stringify([pest, base]);
   }
@@ -413,7 +413,8 @@
     const ir = t.closest('[data-ir]'); if (ir) { irA(ir.dataset.ir); return; }
     const chat = t.closest('[data-chat]'); if (chat && !t.closest('button:not([data-chat])')) { irA('conversaciones', chat.dataset.chat); return; }
     const dia = t.closest('[data-dia]'); if (dia) { diaSel = dia.dataset.dia; pintar(true); return; }
-    const fi = t.closest('[data-fint]'); if (fi) { fInt = fi.dataset.fint; pintar(true); return; }
+    const fi = t.closest('[data-fint]'); if (fi) { fInt = fi.dataset.fint; verInt = 40; pintar(true); return; }
+    if (t.closest('[data-masint]')) { verInt += 40; pintar(true); return; }
     const fl = t.closest('[data-flog]'); if (fl) { fLog = fl.dataset.flog; pintar(true); return; }
     const ct = t.closest('[data-tel]'); if (ct) { telSel = ct.dataset.tel; modoSim = !datos.contactos.find((c) => c.tel === telSel)?.derivado; refrescar(true); return; }
     const md = t.closest('[data-modo]'); if (md) { modoSim = md.dataset.modo === 'sim'; pintar(true); $('texto')?.focus(); return; }
@@ -448,14 +449,14 @@
   });
   $('cont').addEventListener('change', (e) => {
     const t = e.target;
-    if (t.id === 'fExp') { fExp = t.value; pintar(true); }
-    if (t.id === 'fSit') { fSit = t.value; pintar(true); }
+    if (t.id === 'fExp') { fExp = t.value; verInt = 40; pintar(true); }
+    if (t.id === 'fSit') { fSit = t.value; verInt = 40; pintar(true); }
     if (t.dataset.oculto) hacer(() => panelAcc({ accion: 'curso_oculto', curso: t.dataset.oculto, oculto: !t.checked }), t.checked ? 'El asistente vuelve a ofrecerlo' : 'El asistente deja de ofrecerlo');
     if (t.id === 'pausa') hacer(() => kit('pausar_bot', { pausado: !t.checked }), t.checked ? 'Asistente activo' : 'Asistente en pausa: todo pasa a una persona');
   });
   $('cont').addEventListener('input', (e) => {
     const t = e.target;
-    if (t.id === 'qInt') { qInt = t.value; pintar(true); }
+    if (t.id === 'qInt') { qInt = t.value; verInt = 40; pintar(true); }
     if (t.id === 'qLog') { qLog = t.value; pintar(true); }
     if (t.id === 'qChat') { qChat = t.value; pintar(true); }
     if (t.id === 'texto') borradores[telSel] = t.value;

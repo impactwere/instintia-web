@@ -278,3 +278,6 @@ dialog.pide .b{display:flex;gap:8px;justify-content:flex-end}
 }
 @media (max-width:900px),(pointer:coarse){.btn.chico,.btn{min-height:44px;padding-left:14px;padding-right:14px}.filtros .chips button,.dias button{min-height:44px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.mas-filas{display:flex;justify-content:center;padding:14px}
+.mas-filas small{color:var(--suave);font-weight:500;margin-left:4px}
