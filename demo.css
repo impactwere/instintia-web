@@ -113,3 +113,4 @@
   .tel-chat .sugs button,.tel-chat .bts button{min-height:44px}
   .dm-btn{min-height:44px}
 }
+@media (min-width:1101px){#toast{left:calc(50% + 190px)}}

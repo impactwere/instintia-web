@@ -66,7 +66,9 @@ ok(hecho, 'la orientación queda confirmada en el móvil (listas, botones y perf
 await espera(800);
 ok(/^\d+$/.test(await badge('agenda')), `número de nuevo en Agenda (${await badge('agenda')})`);
 ok(/^\d+$/.test(await badge('interesados')), `número de nuevo en Interesados (${await badge('interesados')})`);
-await p.evaluate(() => window.PANEL.irA('agenda')); await espera(800);
+ok(/Nueva orientación: Lucía Prueba/.test(await p.$eval('#toast', (e) => e.textContent)) && await p.$('#toast.ver button'), 'aviso «Nueva orientación» con botón «Ver»');
+await p.evaluate(() => document.querySelector('#toast button')?.click()); await espera(900);
+ok(await p.$eval('#t-agenda', (e) => e.getAttribute('aria-selected') === 'true'), '«Ver» lleva a la Agenda');
 if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'demo-agenda.png') }); // CAPTURAS=<carpeta>: guarda cómo se ve
 ok(/Lucía Prueba/.test(await p.$eval('#cont', (e) => e.querySelector('.cita.es-nuevo')?.textContent || '')), 'al abrir Agenda, se ve el día de la orientación nueva y sale resaltada');
 await p.evaluate(() => window.PANEL.irA('interesados')); await espera(800);

@@ -92,11 +92,15 @@
     const ahora = { citas: new Set(claves.agenda()), inter: new Set(claves.interesados()), deriv: new Set(datos.derivados.map((d) => d.tel || d)) };
     if (antes) {
       const avisos = [];
-      for (const r of datos.reservas) if (r.estado === 'confirmada' && !antes.citas.has(String(r.id))) avisos.push(`📅 Nueva orientación: ${r.nombre || 'sin nombre'} · ${diaLargo(r.fecha)} a las ${r.hora}`);
+      for (const r of datos.reservas) if (r.estado === 'confirmada' && !antes.citas.has(String(r.id))) avisos.push([`📅 Nueva orientación: ${r.nombre || 'sin nombre'} · ${diaLargo(r.fecha)} a las ${r.hora}`, 'agenda']);
       const conNombre = (n) => (n && !/^(cliente|número) nuevo$/i.test(n) ? n : '');
-      for (const i of datos.interesados) if (!antes.inter.has(i.tel)) avisos.push(`🙋 Nuevo interesado${conNombre(i.nombre) ? `: ${i.nombre}` : ''}`);
-      for (const t of ahora.deriv) if (!antes.deriv.has(t)) avisos.push(`💬 ${conNombre(datos.contactos.find((c) => c.tel === t)?.nombre) || 'Alguien'} quiere hablar con una persona`);
-      if (avisos.length) toast(avisos.slice(-2).join(' · '));
+      for (const i of datos.interesados) if (!antes.inter.has(i.tel)) avisos.push([`🙋 Nuevo interesado${conNombre(i.nombre) ? `: ${i.nombre}` : ''}`, 'interesados']);
+      for (const t of ahora.deriv) if (!antes.deriv.has(t)) avisos.push([`💬 ${conNombre(datos.contactos.find((c) => c.tel === t)?.nombre) || 'Alguien'} quiere hablar con una persona`, 'conversaciones']);
+      if (avisos.length) {
+        // el aviso lleva a la sección de lo más importante: una orientación, luego quien pide una persona, luego un interesado
+        const sec = ['agenda', 'conversaciones', 'interesados'].find((x) => avisos.some((a) => a[1] === x));
+        toast(avisos.slice(-2).map((a) => a[0]).join(' · '), false, sec !== pest ? { texto: 'Ver', fn: () => irA(sec) } : null);
+      }
     }
     antes = ahora;
     if (claves[pest]) marcarVisto(pest); // lo que se está mirando ya no es nuevo
@@ -113,7 +117,11 @@
     if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
     return j;
   }
-  const toast = (t, mal = false) => { const el = $('toast'); el.textContent = t; el.className = mal ? 'ver mal' : 'ver'; clearTimeout(toast.t); toast.t = setTimeout(() => { el.className = ''; }, 3800); };
+  const toast = (t, mal = false, acc = null) => {
+    const el = $('toast'); el.textContent = t;
+    if (acc) { const b = document.createElement('button'); b.type = 'button'; b.textContent = acc.texto; b.onclick = () => { el.className = ''; acc.fn(); }; el.append(b); }
+    el.className = `ver${mal ? ' mal' : ''}${acc ? ' con-acc' : ''}`; clearTimeout(toast.t); toast.t = setTimeout(() => { el.className = ''; }, acc ? 6500 : 3800);
+  };
   /** Pregunta de sí/no con el aspecto del panel (en vez de la ventana del navegador). */
   function pregunta(titulo, texto, ok = 'Aceptar', peligro = false) {
     return new Promise((res) => {

@@ -310,3 +310,6 @@ tr.es-nuevo td:first-child b::after{content:"Nuevo";margin-left:6px;background:v
 .solo-ver{margin:0;padding:12px 14px;background:var(--wa2);color:#aebac1;font-size:13px;text-align:center}
 .solo-ver b{color:#e9edef}
 @media (min-width:721px){.tabla-movil th:first-child{min-width:170px}}
+#toast.con-acc{pointer-events:auto;display:flex;align-items:center;gap:12px}
+#toast button{border:0;border-radius:8px;background:var(--nuevo);color:#fff;font-weight:800;padding:6px 14px;min-height:34px;flex:none}
+#toast button:hover{filter:brightness(1.08)}
