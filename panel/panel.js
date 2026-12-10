@@ -84,7 +84,7 @@
       document.querySelector(`#cont ${sel}`)?.classList.add('es-nuevo');
     }
     // la primera vez, se lleva lo nuevo a la vista (puede estar abajo del todo)
-    if (!recien.mostrado) { recien.mostrado = true; const el = document.querySelector('#cont .es-nuevo'); if (el) setTimeout(() => el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }), 350); }
+    if (!recien.mostrado) { recien.mostrado = true; const el = document.querySelector('#cont .es-nuevo'); if (el) setTimeout(() => el.scrollIntoView({ block: pest === 'agenda' ? 'center' : 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }), 350); }
   }
   let antes = null; // lo que había en la vuelta anterior, para avisar de lo que acaba de llegar
   function avisarNovedades() {
@@ -302,7 +302,7 @@
   }
   function vistaConversaciones() {
     const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    const cs = datos.contactos.filter((c) => c.total || c.fijo).filter((c) => !qChat || norm(`${c.nombre} ${c.tel}`).includes(norm(qChat)));
+    const cs = datos.contactos.filter((c) => c.total || (c.fijo && !DEMO_MOVIL)).filter((c) => !qChat || norm(`${c.nombre} ${c.tel}`).includes(norm(qChat)));
     if (!telSel && cs.length) { telSel = (cs.find((c) => c.derivado) || cs[0]).tel; modoSim = !cs.find((c) => c.tel === telSel)?.derivado; setTimeout(() => refrescar(true)); }
     if (datos.chatDe !== undefined && datos.chatDe !== telSel) setTimeout(() => refrescar(true));
     const yo = datos.contactos.find((c) => c.tel === telSel);

@@ -309,6 +309,7 @@ tr.es-nuevo td:first-child b::after{content:"Nuevo";margin-left:6px;background:v
 @keyframes brilla{0%{background-color:#c84c1433}}
 .solo-ver{margin:0;padding:12px 14px;background:var(--wa2);color:#aebac1;font-size:13px;text-align:center}
 .solo-ver b{color:#e9edef}
+.solo-ver .enlace{color:#53bdeb}
 @media (min-width:721px){.tabla-movil th:first-child{min-width:170px}}
 #toast.con-acc{pointer-events:auto;display:flex;align-items:center;gap:12px}
 #toast button{border:0;border-radius:8px;background:var(--nuevo);color:#fff;font-weight:800;padding:6px 14px;min-height:34px;flex:none}

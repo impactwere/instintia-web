@@ -36,15 +36,16 @@
     let extra = '';
     if (!cliente && msg.type === 'buttons') extra = `<div class="bts">${(msg.buttons || []).map((b) => `<button type="button" data-id="${esc(b.id)}" data-t="${esc(b.title)}" ${ultimo ? '' : 'disabled'}>${esc(b.title)}</button>`).join('')}</div>`;
     if (!cliente && msg.type === 'list') extra = `<div class="bts"><button type="button" data-lista="${esc(m.id)}" ${ultimo ? '' : 'disabled'}>☰ ${esc(msg.button)}</button></div>`;
-    return `<div class="m ${cliente ? 'yo' : 'bot'}"><div class="b">${m.autor === 'staff' ? '<span class="de-equipo">Equipo de Instintia</span>' : ''}${fmt(msg.text || '')}<span class="h">${hora(m.ts)}</span></div>${extra}</div>`;
+    return `<div class="m ${cliente ? 'yo' : 'bot'}"><div class="b">${m.autor === 'staff' ? '<span class="de-equipo">Equipo de Instintia</span>' : ''}${fmt(msg.text || '')}<span class="h">${hora(m.ts)}${cliente ? '<svg class="leido" viewBox="0 0 18 11" width="16" height="10" aria-label="Leído"><path d="M1 6l3 3 6-7M7 9l1 1 6-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</span></div>${extra}</div>`;
   }
-  function pintarCabecera() {
+  function pintarCabecera(escribiendo = false) {
     const c = yo();
     $('telAtras').hidden = vista !== 'chat';
     if (vista === 'clientes') { $('telTitulo').textContent = 'Clientes de prueba'; $('telEstado').textContent = 'elige quién escribe'; return; }
     $('telTitulo').textContent = 'Instintia';
     const quien = c && !/^(cliente|número) nuevo$/i.test(c.nombre) ? c.nombre : 'un cliente nuevo';
-    $('telEstado').textContent = `escribes como ${quien}${c?.derivado ? ' · le atiende una persona' : ''}`;
+    $('telEstado').textContent = escribiendo ? 'escribiendo…' : `escribes como ${quien}${c?.derivado ? ' · le atiende una persona' : ''}`;
+    $('telEstado').classList.toggle('escr', escribiendo);
   }
   function pintarChat(escribiendo = false) {
     const c = $('telChat');
@@ -65,7 +66,7 @@
       lista.map((c) => `<button type="button" class="cli" data-tel="${esc(c.tel)}" aria-current="${c.tel === tel}"><span class="av">${esc(iniciales(c.nombre))}</span><span class="tx"><b>${esc(c.nombre)}</b><small>${esc(c.ultimo || 'Sin mensajes todavía')}</small></span><span class="ld">${c.ts ? `<time>${hora(c.ts)}</time>` : ''}${c.derivado ? '<em>con una persona</em>' : ''}</span></button>`).join('')}`;
   }
   function pintar(escribiendo = false) {
-    pintarCabecera();
+    pintarCabecera(escribiendo && vista === 'chat');
     const enLista = vista === 'clientes';
     $('telChat').hidden = enLista; $('telForm').hidden = enLista; $('telClientes').hidden = !enLista;
     if (enLista) { $('telAviso').hidden = true; pintarClientes(); } else pintarChat(escribiendo);

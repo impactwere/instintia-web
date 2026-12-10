@@ -117,3 +117,5 @@
   .dm-btn{min-height:44px}
 }
 @media (min-width:1101px){#toast{left:calc(50% + 190px)}}
+.tel-chat .leido{color:#53bdeb;margin-left:3px;vertical-align:-1px}
+.tel-quien small.escr{color:#25d366}
