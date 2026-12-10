@@ -258,7 +258,8 @@ dialog.pide .b{display:flex;gap:8px;justify-content:flex-end}
   .pest button{flex:none;min-width:96px;padding:10px 6px}
   .conv{grid-template-columns:1fr}
   .lista-chats{max-height:300px}
-  .barra .sub,.barra .yo,#estadoEquipo,#chipDemo{display:none!important}
+  .barra .sub,#estadoEquipo,#chipDemo{display:none!important}
+  .barra .yo input{width:118px;min-height:40px}
   .barra{gap:10px}.barra h1{font-size:19px}
   .cita{grid-template-columns:54px minmax(0,1fr)}
   .cita .acc{grid-column:1/-1;justify-content:flex-start}
@@ -270,6 +271,10 @@ dialog.pide .b{display:flex;gap:8px;justify-content:flex-end}
   .tabla-movil td:has(> .vacia:only-child){display:none}
   .lg{grid-template-columns:46px minmax(0,1fr)}
   .lg .tipo{display:none}
+}
+@media (max-width:380px){
+  .barra h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .barra .yo span{display:none}.barra .yo input{width:112px}
 }
 @media (max-width:900px),(pointer:coarse){.btn.chico,.btn{min-height:44px;padding-left:14px;padding-right:14px}.filtros .chips button,.dias button{min-height:44px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
