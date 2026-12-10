@@ -64,7 +64,8 @@ cambia('<script src="panel.js', '<script src="../js/bot.js"></script>\n<script s
 // versión según el contenido: así nadie se queda con un panel o un motor viejo guardado en el navegador
 const huella = crypto.createHash('sha1').update(Buffer.concat(['js/bot.js'].map((f) => fs.readFileSync(path.join(RAIZ, f))).concat(['panel.css', 'panel.js'].map((f) => fs.readFileSync(path.join(BOT, 'public', f)))))).digest('hex').slice(0, 8);
 h = h.replace(/(panel\.(?:css|js))\?v=[\w]+/g, `$1?v=${huella}`).replace('src="../js/bot.js"', `src="../js/bot.js?v=${huella}"`);
-{ const ip = path.join(RAIZ, 'index.html'); const i0 = fs.readFileSync(ip, 'utf8'); const i1 = i0.replace(/src="js\/bot\.js(\?v=\w+)?"/, `src="js/bot.js?v=${huella}"`); if (i1 !== i0) fs.writeFileSync(ip, i1); }
+{ const ip = path.join(RAIZ, 'index.html'); const i0 = fs.readFileSync(ip, 'utf8'); const hDemo = (f) => crypto.createHash('sha1').update(fs.readFileSync(path.join(RAIZ, f))).digest('hex').slice(0, 8);
+  const i1 = i0.replace(/src="js\/bot\.js(\?v=\w+)?"/, `src="js/bot.js?v=${huella}"`).replace(/(demo\.(css|js))\?v=\w+/g, (_, f) => `${f}?v=${hDemo(f)}`); if (i1 !== i0) fs.writeFileSync(ip, i1); }
 fs.writeFileSync(path.join(PANEL, 'index.html'), `<!-- generado por fuente/construir.mjs a partir de BOT_instintia-bot/public/index.html: no editar aquí -->\n${h}`);
 for (const f of ['panel.css', 'panel.js']) fs.copyFileSync(path.join(BOT, 'public', f), path.join(PANEL, f));
 for (const f of fs.readdirSync(path.join(BOT, 'public', 'fuentes'))) fs.copyFileSync(path.join(BOT, 'public', 'fuentes', f), path.join(PANEL, 'fuentes', f));
