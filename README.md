@@ -32,6 +32,7 @@ npm run construir    # js/bot.js, index.html y panel/ desde ../BOT_instintia-bot
 ```
 python -m http.server 8931
 node pruebas/demo.mjs                 # de punta a punta: pedir la orientación en el móvil, verla al momento en el panel (números de nuevo), poner una fecha y que la diga, cambiar de cliente
+node pruebas/acciones.mjs             # cada acción del panel (Agenda, Formaciones, Asistente, pausa, novedades, filtros, reiniciar…) y que cada pestaña se dibuje
 node pruebas/revisar.mjs .            # enlaces, imágenes, títulos, accesibilidad básica
 CHROME=<chrome.exe> node pruebas/barrido.mjs http://127.0.0.1:8931 --paginas index --anchos 320,390,768,1366,1920
 ```
