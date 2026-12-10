@@ -330,3 +330,5 @@ tr.es-nuevo td:first-child b::after{content:"Nuevo";margin-left:6px;background:v
 input::placeholder, textarea::placeholder { color: #8a948d; font-weight: 400; opacity: 1; }
 /* en el móvil la barra no se queda fija: ocupaba un tercio de la pantalla y tapaba las pestañas */
 @media (max-width:720px){.barra{position:static}}
+/* la lista de chats no se ensancha con el último mensaje: se ven la hora y el punto de «espera a una persona» */
+.lista-chats .cs{grid-template-columns:minmax(0,1fr)}
