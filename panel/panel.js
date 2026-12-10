@@ -313,7 +313,7 @@
           ${datos.aprendidas.length ? datos.aprendidas.map((a) => `<div class="tarea" style="--c:var(--bien)"><div class="t"><b>${esc(a.ejemplos.join(' · ').slice(0, 140))}</b><p>${esc(a.texto.slice(0, 220))}${a.usos ? ` · usada ${a.usos} ${a.usos === 1 ? 'vez' : 'veces'}` : ''}</p></div><div class="acc"><button class="btn chico" data-a="aprendida_borrar" data-id="${esc(a.id)}">Quitar</button></div></div>`).join('') : '<p class="nota">Todavía ninguna.</p>'}</div>
         <div class="caja"><h3>Novedades</h3><p class="nota">El asistente las dice al saludar.</p>
           <div class="filtros"><input type="text" id="novTexto" maxlength="280" placeholder="Jornada de puertas abiertas el sábado a las 11:00" aria-label="Texto de la novedad"><input type="date" id="novHasta" aria-label="Hasta" style="max-width:170px"><button class="btn" data-a="anuncio">Publicar</button></div>
-          ${datos.anuncios.map((a) => `<div class="tarea" style="--c:var(--oro)"><div class="t"><b>${esc(a.texto)}</b><p>${a.hasta ? `Hasta el ${esc(diaLargo(a.hasta))}` : 'Sin fecha de fin'}${datos.activos.includes(a.id) ? '' : ' · caducada'}</p></div><div class="acc"><button class="btn chico" data-a="anuncio_borrar" data-id="${esc(a.id)}">Quitar</button></div></div>`).join('')}</div>
+          ${datos.anuncios.map((a) => `<div class="tarea" style="--c:var(--oro)"><div class="t"><b>${esc(a.texto)}</b><p>${a.hasta ? `Hasta el ${esc(diaLargo(a.hasta).toLowerCase())}` : 'Sin fecha de fin'}${datos.activos.includes(a.id) ? '' : ' · caducada'}</p></div><div class="acc"><button class="btn chico" data-a="anuncio_borrar" data-id="${esc(a.id)}">Quitar</button></div></div>`).join('')}</div>
       </div></div>`;
   }
 
