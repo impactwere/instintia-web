@@ -292,6 +292,10 @@
       ${datos.bloques.map((b) => { const l = datos.cursos.filter((c) => c.bloque === b.id); return l.length ? `<section class="bloque"><h3>${esc(b.nombre)} <small>${esc(b.txt || '')}</small></h3><div class="cursos">${l.map(tarjeta).join('')}</div></section>` : ''; }).join('')}`;
   }
 
+  // al tocar una convocatoria, que se vea que falta guardar (lo que dirá el asistente se calcula al guardar)
+  const sinGuardar = (e) => { const card = e.target.closest?.('article.curso'); if (!card || !e.target.closest('.conv-f, .campo')) return; const p = card.querySelector('.dice'); if (p && !p.classList.contains('pendiente')) { p.classList.add('pendiente'); p.textContent = '✏️ Cambios sin guardar: pulsa «Guardar» para que el asistente lo diga.'; } };
+  document.addEventListener('input', sinGuardar); document.addEventListener('change', sinGuardar);
+
   // ---------------------------------------------------------------- ASISTENTE
   function vistaAsistente() {
     const sin = datos.sinEntender;
