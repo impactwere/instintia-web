@@ -8,7 +8,7 @@
 :root{
   /* paleta clara: verde bosque (el verde del logo, en oscuro) y naranja del logo para lo nuevo */
   --oro:#1f6f50;--oro2:#175a40;--sobre-oro:#fff;--fondo:#f3f4ef;--barra:#ffffff;--capa:#ffffff;--capa2:#f6f7f2;--linea:#e2e5dd;--linea2:#d0d5cb;
-  --tinta:#1a221d;--suave:#55625a;--tenue:#7d8880;--bien:#1f9d63;--mal:#d2412f;--aviso:#e0731b;--nuevo:#ec6a2c;--sombra:0 1px 2px #1a221d0d,0 6px 18px -10px #1a221d26;--wa:#0b141a;--wa2:#1f2c33;--wa-in:#005c4b;--wa-out:#202c33;
+  --tinta:#1a221d;--suave:#55625a;--tenue:#7d8880;--bien:#1f9d63;--mal:#d2412f;--aviso:#e0731b;--nuevo:#c84c14;--sombra:0 1px 2px #1a221d0d,0 6px 18px -10px #1a221d26;--wa:#0b141a;--wa2:#1f2c33;--wa-in:#005c4b;--wa-out:#202c33;
   --ease:cubic-bezier(.2,.8,.2,1);--r:14px;--sec:var(--oro)
 }
 *{box-sizing:border-box}
@@ -59,7 +59,7 @@ a{color:var(--oro2)}
 .pest .n{position:absolute;top:8px;right:9px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--c);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--capa)}
 .pest .n.mal{background:var(--mal);color:#fff}
 .pest .n.nuevo{background:var(--nuevo);color:#fff;animation:late-n 1.8s ease-out 3}
-@keyframes late-n{0%{box-shadow:0 0 0 2px var(--capa),0 0 0 2px #ec6a2c99}100%{box-shadow:0 0 0 2px var(--capa),0 0 0 12px #ec6a2c00}}
+@keyframes late-n{0%{box-shadow:0 0 0 2px var(--capa),0 0 0 2px #c84c1499}100%{box-shadow:0 0 0 2px var(--capa),0 0 0 12px #c84c1400}}
 .pest button.salta{animation:salta .5s var(--ease)}
 @keyframes salta{30%{transform:translateY(-4px) scale(1.03)}}
 
@@ -300,13 +300,13 @@ dialog.pide .b{display:flex;gap:8px;justify-content:flex-end}
 
 /* lo nuevo desde la última vez que se miró una sección */
 .es-nuevo{position:relative;box-shadow:inset 4px 0 0 var(--nuevo);animation:brilla 2.4s ease-out}
-.cita.es-nuevo,.contacto.es-nuevo{border-color:#ec6a2c80}
-tr.es-nuevo td{background:#ec6a2c0d}
+.cita.es-nuevo,.contacto.es-nuevo{border-color:#c84c1480}
+tr.es-nuevo td{background:#c84c140d}
 .es-nuevo::after{content:"Nuevo";position:absolute;top:8px;right:10px;background:var(--nuevo);color:#fff;font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;letter-spacing:.02em}
 tr.es-nuevo::after{display:none}
 tr.es-nuevo td:first-child b::after{content:"Nuevo";margin-left:6px;background:var(--nuevo);color:#fff;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:99px;vertical-align:2px}
 .contacto.es-nuevo::after{top:auto;bottom:6px;right:8px;font-size:10px;padding:0 6px}
-@keyframes brilla{0%{background-color:#ec6a2c33}}
+@keyframes brilla{0%{background-color:#c84c1433}}
 .solo-ver{margin:0;padding:12px 14px;background:var(--wa2);color:#aebac1;font-size:13px;text-align:center}
 .solo-ver b{color:#e9edef}
 @media (min-width:721px){.tabla-movil th:first-child{min-width:170px}}

@@ -55,4 +55,4 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 
 - 2026-12-10: la escuela no quiere página web, solo el panel. `index.html` lo genera `fuente/construir.mjs`: el panel del bot con el
   móvil de pruebas a la izquierda (`fuente/movil.html` + `demo.js` + `demo.css`). El móvil solo escribe como cliente. `/panel/` redirige.
-- Paleta clara, verde bosque `#1f6f50` y naranja `#ec6a2c` para lo nuevo: el amarillo oscuro de antes no gustaba.
+- Paleta clara, verde bosque `#1f6f50` y naranja `#c84c14` para lo nuevo: el amarillo oscuro de antes no gustaba.
