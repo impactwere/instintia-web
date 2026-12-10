@@ -164,7 +164,7 @@
     const tarea = (x) => {
       if (x.tipo === 'aviso') {
         const a = x.a; const queja = a.tipo === 'queja'; const quien = a.nombre && a.nombre !== 'Número nuevo' ? a.nombre : telBonito(a.tel || '');
-        return `<div class="tarea" style="--c:${queja ? 'var(--mal)' : 'var(--aviso)'}"><div class="t"><b>${queja ? 'Queja: contestar' : a.tipo === 'cierre' ? 'Día sin orientación con citas' : a.tipo === 'envio' ? 'Mensaje sin entregar' : `${esc(quien)} quiere hablar con alguien`}</b><p>${esc(a.texto.split('\n')[0].slice(0, 200))} · ${hace(a.ts)}${a.responsable ? ` · lo lleva ${esc(a.responsable)}` : ''}</p></div>
+        return `<div class="tarea" style="--c:${queja ? 'var(--mal)' : 'var(--aviso)'}"><div class="t"><b>${queja ? 'Queja: contestar' : a.tipo === 'cierre' ? 'Día sin orientación con citas' : a.tipo === 'envio' ? 'Mensaje sin entregar' : (a.tema ? `${esc(quien)}: ${esc(a.tema)}` : `${esc(quien)} quiere hablar con alguien`)}</b><p>${esc(a.texto.split('\n')[0].slice(0, 200))} · ${hace(a.ts)}${a.responsable ? ` · lo lleva ${esc(a.responsable)}` : ''}</p></div>
           <div class="acc">${a.tel ? `<button class="btn p chico" data-chat="${esc(a.tel)}">Contestar</button>` : ''}<button class="btn chico" data-resolver="${esc(a.id)}">Hecho</button></div></div>`;
       }
       if (x.tipo === 'marcarVarias') return `<div class="tarea" style="--c:var(--oro)"><div class="t"><b>${x.rs.length} orientaciones sin marcar</b><p>${x.rs.slice(0, 2).map((r) => `${esc(r.nombre)} (${esc(r.hora)})`).join(', ')} y ${plural(x.rs.length - 2, 'más', 'más')}. Márcalas al terminar cada una: así las estadísticas salen bien.</p></div><div class="acc"><button class="btn p chico" data-ir="agenda">Marcar en la agenda</button></div></div>`;
