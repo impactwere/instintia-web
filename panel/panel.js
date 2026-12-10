@@ -45,20 +45,20 @@
     interesados: 'Cada persona que ha escrito: qué le interesa, su perfil y en qué punto está.',
     conversaciones: 'Los chats de WhatsApp. El asistente contesta solo; cuando alguien pide una persona, aparece aquí.',
     formaciones: 'El catálogo que conoce el asistente. Pon fechas y plazas y las dirá al momento.',
-    asistente: 'Lo que no supo contestar, las respuestas que le enseñas, las novedades y la pausa.',
+    asistente: 'Lo que no supo contestar, las respuestas que le enseñas y las novedades. Desde aquí también se puede parar el asistente.',
     cifras: 'Cuántos escriben, cuántos llegan a la orientación y qué perfil tienen.',
     actividad: 'Todo lo que pasa, con su hora y quién lo hizo.',
   };
   const GUIA = {
     hoy: ['Arriba, las cifras del día. Pulsa una para ir a su sección.', '«Para hacer ahora» son las cosas que esperan algo de ti: personas que piden hablar con alguien, orientaciones pasadas sin marcar y recordatorios de mañana.', 'A la derecha, las orientaciones de hoy. Al terminar cada una, pulsa «Atendida» o «No vino».'],
     agenda: ['Elige un día arriba. Cada orientación trae cómo es (en la escuela, por teléfono o por videollamada) y el perfil que contó la persona.', '«Chat» abre su conversación. «Cancelar» le avisa por WhatsApp.', 'Si un día no hay orientación (festivo, formación del equipo), márcalo en «Días sin orientación»: el asistente deja de dar huecos ese día.', 'La víspera, envía los recordatorios desde «Recordatorios de mañana».'],
-    interesados: ['Aquí sale todo el que escribe, aunque no haya pedido cita: así sabes a quién volver a llamar.', 'Filtra por en qué punto está (solo ha escrito, con cita, orientado) o por su perfil.', 'Pulsa una persona para ver su conversación.', '«Descargar lista» guarda en un archivo de Excel las personas que ves con los filtros puestos (por ejemplo, las que solo han escrito, para llamarlas).'],
+    interesados: ['Aquí sale todo el que escribe, aunque no haya pedido cita: así sabes a quién volver a llamar.', 'Filtra por en qué punto está (solo ha escrito, orientación pedida, ya orientados) o por su perfil.', 'Pulsa una persona para ver su conversación.', '«Descargar en Excel» guarda en un archivo de Excel las personas que ves con los filtros puestos (por ejemplo, las que solo han escrito, para llamarlas).'],
     conversaciones: window.INSTINTIA_DEMO_MOVIL
       ? ['La lista son los chats; el punto naranja es que esa persona espera a alguien del equipo.', 'En la demostración, aquí solo se leen: para escribir como un futuro alumno, usa el móvil de la izquierda («Abrir este chat en el móvil»).', 'En el panel de verdad, escribes abajo para contestar tú: el asistente se calla en ese chat hasta que pulses «Devolver al asistente».']
       : ['La lista de la izquierda son los chats; el punto naranja es que esa persona espera a alguien del equipo.', 'Para contestar tú, escribe abajo: el asistente se calla en ese chat hasta que pulses «Devolver al asistente».', 'En la demostración, «Escribo como el interesado» te deja probar el asistente como si fueras un futuro alumno.'],
     formaciones: ['Cuando abráis una convocatoria, escribe la fecha de inicio, el plazo y las plazas y pulsa «Guardar». El asistente lo dice al momento.', 'Si lo dejas vacío, el asistente dice que las fechas las da el equipo de orientación (nunca se inventa nada).', 'Con «El asistente lo ofrece» quitas un curso del catálogo sin borrarlo.'],
     asistente: ['«Preguntas sin respuesta»: lo que el asistente no supo contestar. Pulsa «Enseñar respuesta» y escribe qué debe decir.', '«Pausar el asistente»: todas las conversaciones pasan a una persona (por ejemplo, en vacaciones del equipo).', '«Novedades»: un aviso que el asistente da al saludar (jornada de puertas abiertas, nueva convocatoria…).'],
-    cifras: ['El embudo: de cuántas personas escriben, cuántas cuentan su perfil, piden orientación y llegan a hacerla.', 'Abajo, el perfil de quien escribe y las formaciones que más interesan.', 'El mapa de calor enseña cuándo escribe la gente: lo que llega fuera de horario lo atiende el asistente.'],
+    cifras: ['«Del primer mensaje a la orientación»: de cuántas personas escriben, cuántas cuentan su perfil, piden orientación y llegan a hacerla.', 'Abajo, el perfil de quien escribe y las formaciones que más interesan.', 'El mapa de calor enseña cuándo escribe la gente: lo que llega fuera de horario lo atiende el asistente.'],
     actividad: ['Cada cambio queda apuntado con su hora y quién lo hizo (escribe tu nombre arriba, en «Soy»).', 'Filtra por tipo o busca una persona.'],
   };
 
@@ -226,7 +226,7 @@
       : `<span class="etq ${r.estado === 'atendida' ? 'bien' : 'mal'}">${r.estado === 'atendida' ? 'Atendida' : 'No vino'}</span>`;
     const inter = datos.interesados.find((i) => i.tel === r.tel);
     return `<article class="cita ${esc(r.estado)}" data-cita="${esc(r.id)}"><div class="hora">${esc(r.hora)}<small>${r.duracion || 30} min</small></div>
-      <div><b>${esc(r.nombre)}</b> · ${modalidad(r.servicio)}${pasadaSinMarcar(r) ? ' <span class="etq aviso">¿Se atendió?</span>' : ''}${perfilChips(r.perfil || inter?.perfil, r.perfil?.interes || inter?.interes)}${r.notaCliente ? `<p class="nota-cita">📝 ${esc(r.notaCliente)}</p>` : ''}</div>
+      <div><b>${esc(r.nombre)}</b> · ${modalidad(r.servicio)}${pasadaSinMarcar(r) ? ' <span class="etq aviso">Falta marcar si vino</span>' : ''}${perfilChips(r.perfil || inter?.perfil, r.perfil?.interes || inter?.interes)}${r.notaCliente ? `<p class="nota-cita">📝 ${esc(r.notaCliente)}</p>` : ''}</div>
       <div class="acc">${acc}<button class="btn chico" data-chat="${esc(r.tel)}">Chat</button></div></article>`;
   }
   function vistaHoy() {
@@ -239,7 +239,7 @@
       if (x.tipo === 'aviso') {
         const a = x.a; const queja = a.tipo === 'queja'; const quien = a.nombre && a.nombre !== 'Número nuevo' ? a.nombre : telBonito(a.tel || '');
         return `<div class="tarea" style="--c:${queja ? 'var(--mal)' : 'var(--aviso)'}"><div class="t"><b>${queja ? 'Queja: contestar' : a.tipo === 'cierre' ? 'Día sin orientación con citas' : a.tipo === 'envio' ? 'Mensaje sin entregar' : (a.tema ? `${esc(quien)}: ${esc(a.tema)}` : `${esc(quien)} quiere hablar con alguien`)}</b><p>${esc(a.texto.split('\n')[0].slice(0, 200))} · ${hace(a.ts)}${a.responsable ? ` · lo lleva ${esc(a.responsable)}` : ''}</p></div>
-          <div class="acc">${a.tel ? `<button class="btn p chico" data-chat="${esc(a.tel)}">${DEMO_MOVIL ? 'Ver el chat' : 'Contestar'}</button>` : ''}<button class="btn chico" data-resolver="${esc(a.id)}">Hecho</button></div></div>`;
+          <div class="acc">${a.tel ? `<button class="btn p chico" data-chat="${esc(a.tel)}">${DEMO_MOVIL ? 'Ver el chat' : 'Contestar'}</button>` : ''}<button class="btn chico" data-resolver="${esc(a.id)}" title="Quita este aviso de la lista">Resuelto</button></div></div>`;
       }
       if (x.tipo === 'marcarVarias') return `<div class="tarea" style="--c:var(--oro)"><div class="t"><b>${x.rs.length} orientaciones sin marcar</b><p>${x.rs.slice(0, 2).map((r) => `${esc(r.nombre)} (${esc(r.hora)})`).join(', ')} y ${plural(x.rs.length - 2, 'más', 'más')}. Márcalas al terminar cada una: así las estadísticas salen bien.</p></div><div class="acc"><button class="btn p chico" data-ir="agenda">Marcar en la agenda</button></div></div>`;
       if (x.tipo === 'marcar') return `<div class="tarea" style="--c:var(--oro)"><div class="t"><b>¿Se atendió a ${esc(x.r.nombre)}?</b><p>Orientación de las ${esc(x.r.hora)} · ${esc(MOD[x.r.servicio] || '')}</p></div><div class="acc"><button class="btn bien chico" data-a="atendida" data-id="${esc(x.r.id)}">Atendida</button><button class="btn chico" data-a="no_vino" data-id="${esc(x.r.id)}">No vino</button></div></div>`;
@@ -271,7 +271,7 @@
           ${l.length ? l.map((r) => filaCita(r, true)).join('') : '<div class="vacio"><b>Sin orientaciones este día</b>El asistente ofrece los huecos libres a quien escribe.</div>'}</div>
         <div>
           <div class="caja"><h3>Recordatorios de mañana</h3>
-            ${!rec ? '<p class="nota">Cargando…</p>' : !rec.lista.length ? '<p class="nota">Mañana no hay orientaciones.</p>' : `<p class="nota">Revisa la lista y envíalos: a cada persona le llega un WhatsApp con su hora y botones para confirmar o cancelar.</p>
+            ${!rec ? '<p class="nota">Cargando…</p>' : !rec.lista.length ? '<p class="nota">Mañana no hay orientaciones.</p>' : `<p class="nota">Marca a quién enviárselo y pulsa «Enviar recordatorios»: a cada persona le llega un WhatsApp con su hora y botones para confirmar o cancelar.</p>
               ${rec.lista.map((x) => `<label class="tarea" style="--c:#2f6fd0"><span class="t"><b>${esc(x.hora)} · ${esc(x.nombre)}</b><p>${esc(x.servicio)}${x.enviado ? ` · enviado ${hace(x.enviado)}` : ''}</p></span>${x.enviado ? '<span class="etq bien">Enviado</span>' : `<input type="checkbox" data-n="${esc(x.numero)}" checked aria-label="Enviar a ${esc(x.nombre)}">`}</label>`).join('')}
               ${rec.lista.some((x) => !x.enviado) ? '<button class="btn p" data-a="recordar">Enviar recordatorios</button>' : ''}`}
           </div>
@@ -293,11 +293,11 @@
     listaInt = l;
     const ops = (k) => [...new Set(todos.map((i) => i.perfil[k]).filter((x) => x && x !== 'No lo dice'))].sort();
     const chip = (id, t, c) => `<button type="button" data-fint="${id}" aria-pressed="${fInt === id}">${t} (${c})</button>`;
-    return `<div class="filtros"><div class="chips" role="group" aria-label="En qué punto está">${chip('todos', 'Todos', todos.length)}${chip('conversa', 'Solo han escrito', n('conversa'))}${chip('cita', 'Con orientación', n('cita'))}${chip('orientado', 'Orientados', n('orientado'))}${chip('no_vino', 'No vinieron', n('no_vino'))}</div>
+    return `<div class="filtros"><div class="chips" role="group" aria-label="En qué punto está">${chip('todos', 'Todos', todos.length)}${chip('conversa', 'Solo han escrito', n('conversa'))}${chip('cita', 'Orientación pedida', n('cita'))}${chip('orientado', 'Ya orientados', n('orientado'))}${chip('no_vino', 'No vinieron', n('no_vino'))}</div>
       <select id="fExp" aria-label="Experiencia" style="max-width:210px"><option value="">Cualquier experiencia</option>${ops('experiencia').map((x) => `<option ${x === fExp ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
       <select id="fSit" aria-label="Estudia o trabaja" style="max-width:190px"><option value="">Cualquier situación</option>${ops('situacion').map((x) => `<option ${x === fSit ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
-      <input type="search" id="qInt" class="buscar" placeholder="Buscar nombre, curso o ciudad" value="${esc(qInt)}" aria-label="Buscar interesados">${l.length ? `<button type="button" class="btn chico" data-csv title="Descarga a un archivo que abre Excel las personas que ves con estos filtros">Descargar lista (${l.length})</button>` : ''}</div>
-      <div class="caja">${l.length ? `<table class="tabla-movil"><thead><tr><th>Persona</th><th>Perfil</th><th>Punto</th><th>Orientación</th><th>Último mensaje</th></tr></thead><tbody>
+      <input type="search" id="qInt" class="buscar" placeholder="Buscar nombre, curso o ciudad" value="${esc(qInt)}" aria-label="Buscar interesados">${l.length ? `<button type="button" class="btn chico" data-csv title="Descarga a un archivo que abre Excel las personas que ves con estos filtros">Descargar en Excel (${l.length})</button>` : ''}</div>
+      <div class="caja">${l.length ? `<table class="tabla-movil"><thead><tr><th>Persona</th><th>Perfil</th><th>En qué paso está</th><th>Orientación</th><th>Último mensaje</th></tr></thead><tbody>
         ${l.slice(0, verInt).map((i) => `<tr class="fila" data-chat="${esc(i.tel)}" tabindex="0"><td><b>${esc(i.nombre)}</b><small>${esc(telBonito(i.tel))}</small></td><td>${perfilChips(i.perfil, i.interes) || '<small>Aún no lo ha contado</small>'}</td><td>${fase(i.fase)}${i.derivado ? ' <span class="etq aviso">Espera persona</span>' : ''}</td><td>${i.proxima ? `${esc(diaCorto(i.proxima.fecha))} · ${esc(i.proxima.hora)}<small>${esc(MOD[i.proxima.servicio] || '')}</small>` : '<small class="vacia">—</small>'}</td><td>${esc(hace(i.ultimo))}<small>${i.mensajes ? plural(i.mensajes, 'mensaje', 'mensajes') : 'sin mensajes en el chat'}</small></td></tr>`).join('')}
       </tbody></table>${l.length > verInt ? `<div class="mas-filas"><button type="button" class="btn" data-masint>Ver ${Math.min(40, l.length - verInt)} más <small>(quedan ${l.length - verInt})</small></button></div>` : ''}` : '<div class="vacio"><b>Nadie con esos filtros</b>Prueba a quitar alguno.</div>'}</div>`;
   }
@@ -340,7 +340,7 @@
     return `<div class="conv">
       <div class="caja lista-chats"><input type="search" id="qChat" placeholder="Buscar chat" value="${esc(qChat)}" aria-label="Buscar chat">${datos.demo && !DEMO_MOVIL ? '<button class="btn chico" data-a="nuevo" style="margin-top:8px">+ Probar con un número nuevo</button>' : ''}<div class="cs">${lista || '<div class="vacio">Todavía no ha escrito nadie.</div>'}</div></div>
       <div class="movil" id="movil">
-        <div class="cab"><span class="avatar">${esc(iniciales(yo?.nombre))}</span><span><b>${esc(yo?.nombre || 'Elige un chat')}</b><small>${yo ? `${esc(telBonito(yo.tel))}${real ? ' · WhatsApp' : ' · simulador'}${yo.derivado ? ' · le atiende una persona' : ' · le atiende el asistente'}` : ''}</small></span></div>
+        <div class="cab"><span class="avatar">${esc(iniciales(yo?.nombre))}</span><span><b>${esc(yo?.nombre || 'Elige un chat')}</b><small>${yo ? `${esc(telBonito(yo.tel))}${real ? ' · WhatsApp' : ' · de prueba'}${yo.derivado ? ' · espera a una persona del equipo' : ' · le contesta el asistente'}` : ''}</small></span></div>
         <div class="chat" id="chat" aria-live="polite">${yo ? chat : ''}</div>
         ${yo && DEMO_MOVIL && !real ? `<p class="solo-ver">Para escribir como ${esc(yo.nombre)}, usa el <b>móvil de la izquierda</b>. <button type="button" class="enlace" data-a="enmovil">Abrir este chat en el móvil</button></p>` : ''}
         ${yo && !(DEMO_MOVIL && !real) ? `${!real ? `<div class="modo" role="group" aria-label="Quién escribe"><button type="button" data-modo="sim" aria-pressed="${comoInteresado}">Escribo como el interesado</button><button type="button" data-modo="staff" aria-pressed="${!comoInteresado}">Escribo como la escuela</button></div>` : ''}
@@ -374,7 +374,7 @@
       const dice = t.hay ? `${[t.inicio && `empieza el <b>${esc(t.inicio)}</b>`, t.plazo && `inscripción hasta el <b>${esc(t.plazo)}</b>`, `<b>${esc(t.etiqueta.toLowerCase())}</b>`].filter(Boolean).join(' · ')}` : 'que fechas, plazas y precio los da el equipo de orientación';
       return `<article class="curso ${c.oculto ? 'oculto' : ''}" data-curso="${esc(c.id)}"><header><b>${esc(c.corto)}</b><small>${[c.horas && `${c.horas} h`, c.modalidad, c.oficial && `Oficial · ${c.codigo}`].filter(Boolean).map(esc).join(' · ')}</small></header>
         <div class="conv-f"><label class="campo">Inicio<input type="text" name="inicio" maxlength="40" placeholder="p. ej. 12 de enero" value="${esc(v.inicio || '')}"></label><label class="campo">Inscripción hasta<input type="text" name="plazo" maxlength="40" placeholder="p. ej. 20 de diciembre" value="${esc(v.plazo || '')}"></label>
-        <label class="campo">Plazas libres<input type="number" name="plazas" min="0" max="999" inputmode="numeric" placeholder="sin decir" value="${esc(v.plazas ?? '')}"></label><label class="campo">Estado<select name="estado"><option value="">Automático</option>${[['abierta', 'Inscripción abierta'], ['ultimas', 'Últimas plazas'], ['completa', 'Completa'], ['cerrada', 'Cerrada']].map(([k, n]) => `<option value="${k}" ${v.estado === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+        <label class="campo">Plazas libres<input type="number" name="plazas" min="0" max="999" inputmode="numeric" placeholder="vacío: no dice plazas" value="${esc(v.plazas ?? '')}"></label><label class="campo">Inscripción<select name="estado" title="«Según las plazas»: abierta; con 5 plazas o menos, «últimas plazas»; con 0, completa"><option value="">Según las plazas</option>${[['abierta', 'Inscripción abierta'], ['ultimas', 'Últimas plazas'], ['completa', 'Completa'], ['cerrada', 'Cerrada']].map(([k, n]) => `<option value="${k}" ${v.estado === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
         <p class="dice">🤖 El asistente dice ${dice}.</p>
         <footer><label class="interruptor"><input type="checkbox" data-oculto="${esc(c.id)}" ${c.oculto ? '' : 'checked'}> El asistente lo ofrece</label><span><button class="btn chico" data-a="conv_borrar" data-id="${esc(c.id)}" ${t.hay ? '' : 'hidden'}>Vaciar</button> <button class="btn p chico" data-a="conv" data-id="${esc(c.id)}">Guardar</button></span></footer></article>`;
     };
@@ -402,8 +402,8 @@
       </div>
       <div>
         <div class="caja"><h3>Asistente</h3>
-          <label class="interruptor"><input type="checkbox" id="pausa" ${datos.botPausado ? '' : 'checked'}> ${datos.botPausado ? `En pausa desde ${esc(hace(datos.botPausado.ts))}${datos.botPausado.quien ? ` (${esc(datos.botPausado.quien)})` : ''}: todo pasa a una persona` : 'Activo: contesta solo, a cualquier hora'}</label>
-          <p class="nota" style="margin-top:10px">Horario del equipo: ${esc(datos.horarioTxt.join(' · ').replace(/^Orientación de /, 'de '))}</p></div>
+          <label class="interruptor"><input type="checkbox" id="pausa" ${datos.botPausado ? '' : 'checked'}> ${datos.botPausado ? `En pausa desde ${esc(hace(datos.botPausado.ts))}${datos.botPausado.quien ? ` (${esc(datos.botPausado.quien)})` : ''}: todo pasa a una persona` : 'Activo: contesta solo, también de noche y en festivos'}</label>
+          <p class="nota" style="margin-top:10px">Horario de las personas del equipo (cuando alguien puede contestar a quien pide una persona): ${esc(datos.horarioTxt.join(' · ').replace(/^Orientación de /, 'de '))}</p></div>
         <div class="caja"><h3>Respuestas que le has enseñado <span class="cuenta">${datos.aprendidas.length}</span></h3>
           ${datos.aprendidas.length ? datos.aprendidas.map((a) => `<div class="tarea" style="--c:var(--bien)"><div class="t"><b>${esc(a.ejemplos.join(' · ').slice(0, 140))}</b><p>${esc(a.texto.slice(0, 220))}${a.usos ? ` · usada ${a.usos} ${a.usos === 1 ? 'vez' : 'veces'}` : ''}</p></div><div class="acc"><button class="btn chico" data-a="aprendida_borrar" data-id="${esc(a.id)}">Quitar</button></div></div>`).join('') : '<p class="nota">Todavía ninguna.</p>'}</div>
         <div class="caja"><h3>Novedades</h3><p class="nota">El asistente las dice al saludar.</p>
@@ -431,7 +431,7 @@
         <div class="caja graf"><h3>Orientaciones por semana <small><span style="color:#1f9d63">■</span> atendidas · <span style="color:#d2412f">■</span> no vinieron</small></h3>${graf}</div>
       </div>
       <div class="dos igual" style="margin-top:18px">
-        <div class="caja"><h3>Formaciones que más interesan</h3>${reparto('interes')}</div>
+        <div class="caja"><h3>Formaciones que más interesan <small>personas interesadas</small></h3>${reparto('interes')}</div>
         <div class="caja"><h3>Experiencia previa</h3>${reparto('experiencia')}<h3 style="margin-top:16px">Ahora mismo…</h3>${reparto('situacion')}</div>
       </div>
       <div class="dos igual" style="margin-top:18px">
@@ -441,13 +441,13 @@
   }
 
   // ---------------------------------------------------------------- ACTIVIDAD
-  const TLOG = { cita: ['Orientación', '#1f9d63'], cambio: ['Cambio', '#2f6fd0'], cancelacion: ['Cancelación', '#d2412f'], atendida: ['Atendida', '#1f9d63'], no_vino: ['No vino', '#d2412f'], regla: ['A una persona', '#e0731b'], convocatoria: ['Formaciones', '#5b8a1c'], novedad: ['Novedad', '#1f6f50'], cierre: ['Día cerrado', '#5f6b78'], aprendida: ['Asistente', '#6b4fd0'], recordatorio: ['Recordatorio', '#2f6fd0'], sistema: ['Sistema', '#5f6b78'], traspaso: ['Traspaso', '#e0731b'] };
+  const TLOG = { cita: ['Orientación', '#1f9d63'], cambio: ['Cambio', '#2f6fd0'], cancelacion: ['Cancelación', '#d2412f'], atendida: ['Atendida', '#1f9d63'], no_vino: ['No vino', '#d2412f'], regla: ['Pide una persona', '#e0731b'], convocatoria: ['Formaciones', '#5b8a1c'], novedad: ['Novedad', '#1f6f50'], cierre: ['Día cerrado', '#5f6b78'], aprendida: ['Asistente', '#6b4fd0'], recordatorio: ['Recordatorio', '#2f6fd0'], sistema: ['Sistema', '#5f6b78'], traspaso: ['Traspaso', '#e0731b'] };
   function vistaActividad() {
     const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const ops = [...datos.operaciones].sort((a, b) => b.ts - a.ts).filter((o) => (fLog === 'todo' || o.tipo === fLog) && (!qLog || norm(`${o.detalle} ${o.nombre} ${o.quien}`).includes(norm(qLog)))).slice(0, 400);
     const tipos = [...new Set(datos.operaciones.map((o) => o.tipo))];
     const dias = []; for (const o of ops) { const d = isoDe(o.ts); let g = dias.at(-1); if (!g || g.d !== d) dias.push(g = { d, l: [] }); g.l.push(o); }
-    return `<div class="filtros"><div class="chips" role="group" aria-label="Tipo"><button type="button" data-flog="todo" aria-pressed="${fLog === 'todo'}">Todo</button>${tipos.map((t) => `<button type="button" data-flog="${esc(t)}" aria-pressed="${fLog === t}">${esc((TLOG[t] || [t])[0])}</button>`).join('')}</div><input type="search" id="qLog" class="buscar" placeholder="Buscar" value="${esc(qLog)}" aria-label="Buscar en la actividad"></div>
+    return `<div class="filtros"><div class="chips" role="group" aria-label="Tipo"><button type="button" data-flog="todo" aria-pressed="${fLog === 'todo'}">Todo</button>${tipos.map((t) => `<button type="button" data-flog="${esc(t)}" aria-pressed="${fLog === t}">${esc((TLOG[t] || [t])[0])}</button>`).join('')}</div><input type="search" id="qLog" class="buscar" placeholder="Buscar persona o acción" value="${esc(qLog)}" aria-label="Buscar en la actividad"></div>
       <div class="caja">${dias.length ? dias.map((g) => `<div class="dia-log"><h4>${g.d === hoyISO() ? 'Hoy' : esc(diaLargo(g.d))}</h4>${g.l.map((o) => { const [t, c] = TLOG[o.tipo] || [o.tipo, '#5f6b78']; return `<div class="lg" style="--c:${c}"><time>${hora(o.ts)}</time><span class="tipo">${esc(t)}</span><span>${o.nombre ? `<b>${esc(o.nombre)}</b> · ` : ''}${esc(o.detalle)}${o.quien && o.quien !== 'bot' ? ` <small style="color:var(--tenue)">· ${esc(o.quien)}</small>` : ''}</span></div>`; }).join('')}</div>`).join('') : '<div class="vacio">Nada con ese filtro.</div>'}</div>`;
   }
 

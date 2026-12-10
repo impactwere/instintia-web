@@ -90,7 +90,7 @@ await ir('interesados');
 const filas0 = await p.$$eval('#cont tbody tr', (l) => l.length);
 await pulsa('#cont [data-fint="cita"]');
 const filasCita = await p.$$eval('#cont tbody tr', (l) => l.length);
-ok(filasCita > 0 && await p.$$eval('#cont tbody tr', (l) => l.every((x) => /Orientación pedida|confirmada|pendiente/i.test(x.textContent))), `filtro «Con orientación» (${filasCita} de ${filas0})`);
+ok(filasCita > 0 && await p.$$eval('#cont tbody tr', (l) => l.every((x) => /Orientación pedida|confirmada|pendiente/i.test(x.textContent))), `filtro «Orientación pedida» (${filasCita} de ${filas0})`);
 await pulsa('#cont [data-fint="todos"]');
 await p.type('#qInt', 'Getafe'); await espera(700);
 ok(await p.$$eval('#cont tbody tr', (l) => l.length > 0 && l.every((x) => /Getafe/.test(x.textContent))), 'el buscador filtra por ciudad');
