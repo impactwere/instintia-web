@@ -290,3 +290,5 @@ dialog.pide .b{display:flex;gap:8px;justify-content:flex-end}
 .mas-filas small{color:var(--suave);font-weight:500;margin-left:4px}
 .nota-cita{margin:6px 0 0;font-size:13px;color:var(--tinta);background:var(--capa2);border:1px solid var(--linea2);border-radius:8px;padding:6px 9px}
 .dice.pendiente{color:var(--sec);border:1px dashed var(--sec)}
+/* Hoy: «Para hacer ahora» se queda a la vista mientras se baja por las orientaciones del día (solo si cabe en la pantalla) */
+@media (min-width:1000px){.hoy-dos>.caja:first-child{position:sticky;top:calc(var(--alto-cabecera,86px) + 14px);max-height:calc(100vh - var(--alto-cabecera,86px) - 28px);overflow:auto}}

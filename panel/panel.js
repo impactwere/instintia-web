@@ -178,7 +178,7 @@
         ${kpi('#f0a73c', ICO.persona, datos.derivados.length, 'Esperan a una persona', 'conversaciones')}
         ${kpi('#a78bfa', ICO.pregunta, datos.sinEntender.length, 'Preguntas sin respuesta', 'asistente')}
       </div>
-      <div class="dos ancha">
+      <div class="dos ancha hoy-dos">
         <div class="caja"><h3>Para hacer ahora <span class="cuenta">${t0.length}</span></h3>${t.length ? t.map(tarea).join('') : '<div class="vacio"><b>Nada pendiente</b>Cuando alguien pida hablar con una persona, aparecerá aquí.</div>'}</div>
         <div class="caja"><h3>Orientaciones de hoy <small>${esc(diaLargo(hoyISO()))}</small></h3>${hoy.length ? hoy.map((r) => filaCita(r)).join('') : '<div class="vacio"><b>Hoy no hay orientaciones</b>Las que cierre el asistente aparecerán aquí.</div>'}</div>
       </div>`;
