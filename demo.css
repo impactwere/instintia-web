@@ -119,3 +119,5 @@
 @media (min-width:1101px){#toast{left:calc(50% + 190px)}}
 .tel-chat .leido{color:#53bdeb;margin-left:3px;vertical-align:-1px}
 .tel-quien small.escr{color:#25d366}
+/* entre 1101 y 1439 px no cabe todo en la cabecera: el móvil de la izquierda ya dice que es una prueba */
+@media (min-width:1101px) and (max-width:1439px){.dm-panel #chipDemo{display:none!important}}
