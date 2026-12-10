@@ -31,8 +31,8 @@ Cambios grandes o arriesgados: rama (`git switch -c <nombre>`), `git push -u ori
 
 ## 3. Reglas de este repositorio
 
-- GitHub Pages: un push a `main` publica en https://impactwere.github.io/instintia-web/ (panel en `/panel/`).
-- La escuela no quiere web: esto es la **demostración del asistente de WhatsApp**. `js/bot.js` y `panel/` se generan desde `../BOT_instintia-bot` con `npm run construir` (no se editan aquí): si cambia el bot, construir, probar y subir los dos repositorios.
+- GitHub Pages: un push a `main` publica en https://impactwere.github.io/instintia-web/ (solo el panel, con un móvil de pruebas a la izquierda; `/panel/` redirige ahí).
+- La escuela no quiere web: esto es la **demostración del asistente de WhatsApp**. `js/bot.js`, `index.html` y `panel/` se generan desde `../BOT_instintia-bot` con `npm run construir` (no se editan aquí): si cambia el bot, construir, probar y subir los dos repositorios.
 - Todo funciona en el navegador (localStorage `instintia-fs:`), con datos inventados. El motor del bot queda público en este repositorio.
 - Fechas, plazas y precios no se inventan: los pone la escuela en el panel (Formaciones).
 - Lleva `noindex` hasta que la escuela la apruebe.
@@ -41,7 +41,7 @@ Cambios grandes o arriesgados: rama (`git switch -c <nombre>`), `git push -u ori
 
 ## 4. Comandos
 
-- `npm install` · `npm run construir` · `python -m http.server 8931` y abrir http://127.0.0.1:8931/ · `node pruebas/demo.mjs` · `node pruebas/revisar.mjs .` · `CHROME=<chrome.exe> node pruebas/barrido.mjs http://127.0.0.1:8931 --paginas index,panel/index`
+- `npm install` · `npm run construir` · `python -m http.server 8931` y abrir http://127.0.0.1:8931/ · `node pruebas/demo.mjs` · `node pruebas/revisar.mjs .` · `CHROME=<chrome.exe> node pruebas/barrido.mjs http://127.0.0.1:8931 --paginas index`
 
 ## 5. El resto de ImpactWere
 
@@ -52,3 +52,7 @@ Si este repositorio está clonado suelto (sin la carpeta de trabajo): `gh repo c
 ## Notas propias
 
 (Apunta aquí lo que aprendas de este repositorio que no esté en el código: decisiones, cuentas, trampas.)
+
+- 2026-12-10: la escuela no quiere página web, solo el panel. `index.html` lo genera `fuente/construir.mjs`: el panel del bot con el
+  móvil de pruebas a la izquierda (`fuente/movil.html` + `demo.js` + `demo.css`). El móvil solo escribe como cliente. `/panel/` redirige.
+- Paleta clara, verde bosque `#1f6f50` y naranja `#ec6a2c` para lo nuevo: el amarillo oscuro de antes no gustaba.

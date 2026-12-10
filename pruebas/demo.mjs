@@ -1,7 +1,9 @@
 // Prueba de punta a punta de la demostración, con un navegador de verdad y la web servida en local:
-//   1. en el móvil de la portada se pide la orientación (listas, botones y el perfil) y queda confirmada;
-//   2. en el panel aparece la persona, con su perfil, y la escuela pone una convocatoria;
-//   3. de vuelta en el móvil, el asistente ya dice esa fecha.
+//   1. la portada es el panel con el móvil de pruebas a la izquierda (solo se escribe como cliente);
+//   2. en el móvil se pide la orientación (listas, botones y el perfil) y queda confirmada; el panel lo enseña al momento
+//      con un número en la pestaña (Agenda, Interesados) y un aviso;
+//   3. la escuela pone una convocatoria en Formaciones y el asistente ya dice esa fecha;
+//   4. cambiar de cliente y crear uno nuevo desde el móvil.
 // Uso: python -m http.server 8931  y  node pruebas/demo.mjs [http://127.0.0.1:8931]
 import fs from 'node:fs';
 import os from 'node:os';
@@ -36,7 +38,11 @@ const ultimoBot = () => p.evaluate(() => { const m = [...document.querySelectorA
 const escribir = async (t) => { await p.type('#telTexto', t); await p.keyboard.press('Enter'); await p.waitForFunction(() => !document.querySelector('.escribiendo'), { timeout: 8000 }); await espera(300); };
 const pulsar = async (txt) => { await p.evaluate((x) => [...document.querySelectorAll('#telChat .m.bot [data-id]:not([disabled])')].find((b) => b.textContent.trim() === x)?.click(), txt); await espera(400); await p.waitForFunction(() => !document.querySelector('.escribiendo'), { timeout: 8000 }); await espera(300); };
 
-// 1. el móvil de la portada
+// 1. la portada es el panel con el móvil al lado
+ok(await p.$('.dm-marco .dm #telChat') && await p.$('.dm-panel #pest'), 'la portada es el panel con el móvil a la izquierda');
+ok(!(await p.$('[data-modo="staff"]')), 'no hay forma de escribir como la escuela');
+ok(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--oro').trim() !== '#eab843'), 'paleta nueva (sin el amarillo oscuro)');
+const badge = (id) => p.evaluate((x) => document.querySelector(`#t-${x} .n.nuevo`)?.textContent || '', id);
 ok(await p.$$eval('#telChat [data-sug]', (l) => l.length >= 3), 'el móvil enseña frases para empezar');
 await p.evaluate(() => [...document.querySelectorAll('#telChat [data-sug]')].find((b) => /orientación gratis/.test(b.textContent)).click());
 await p.waitForFunction(() => document.querySelectorAll('#telChat .m.bot').length > 0 && !document.querySelector('.escribiendo'), { timeout: 8000 }); await espera(300);
@@ -56,9 +62,12 @@ for (let i = 0; i < 16 && !hecho; i++) {
 }
 ok(hecho, 'la orientación queda confirmada en el móvil (listas, botones y perfil)');
 
-// 2. el panel la ve y la escuela pone una convocatoria
-await p.goto(`${U}/panel/#p=interesados`, { waitUntil: 'networkidle0' }); await espera(1200);
+// 2. el panel lo enseña al momento, sin recargar
+await espera(800);
+ok(/^\d+$/.test(await badge('agenda')), `número de nuevo en Agenda (${await badge('agenda')})`);
+ok(/^\d+$/.test(await badge('interesados')), `número de nuevo en Interesados (${await badge('interesados')})`);
 await p.evaluate(() => window.PANEL.irA('interesados')); await espera(800);
+ok(!(await badge('interesados')), 'al abrir Interesados su número de nuevo se quita');
 const fila = await p.$$eval('#cont tbody tr', (f) => f.map((x) => x.textContent).find((t) => /Lucía Prueba/.test(t)) || '');
 ok(/Orientación pedida/.test(fila), 'el panel la enseña en Interesados con la orientación pedida');
 ok(/Sin experiencia|Estudios|Voluntariado|Trabaja con animales/.test(fila), 'con el perfil que contó');
@@ -67,16 +76,26 @@ await p.evaluate(() => { const a = document.querySelector('#cont [data-curso="at
 await espera(900);
 ok(/12 de enero/.test(await p.$eval('#cont [data-curso="atv"]', (e) => e.textContent)), 'Formaciones: la escuela guarda la fecha de inicio del ATV');
 
-// 3. el asistente ya lo sabe
-await p.goto(`${U}/`, { waitUntil: 'networkidle0' }); await espera(800);
+// 3. el asistente ya lo sabe (mismo cliente, sin recargar)
 await escribir('¿Cuándo empieza el ATV?');
 ok(/12 de enero/.test((await ultimoBot()).t), 'de vuelta en el móvil, el asistente dice la fecha que puso la escuela');
 await escribir('¿cuánto cuesta?');
 ok(!/\d+\s?(€|euros)/.test((await ultimoBot()).t), 'y no se inventa un precio');
 
-// 4. en un móvil de verdad nada se sale a lo ancho
+// 4. cambiar de cliente y empezar uno nuevo
+await p.click('#telVerClientes'); await espera(700);
+ok(await p.$$eval('#telClientes .cli[data-tel]', (l) => l.some((x) => /Lucía Prueba/.test(x.textContent))), 'en «Cambiar de cliente» sale Lucía con su nombre');
+await p.click('#telClientes [data-nuevo]'); await espera(500);
+ok(await p.$$eval('#telChat [data-sug]', (l) => l.length >= 3), 'un cliente nuevo empieza con el chat vacío');
+await p.click('#telVerClientes'); await espera(700);
+await p.evaluate(() => [...document.querySelectorAll('#telClientes .cli[data-tel]')].find((x) => /Lucía Prueba/.test(x.textContent)).click()); await espera(900);
+ok(/12 de enero/.test(await p.$eval('#telChat', (e) => e.textContent)), 'y se vuelve a la conversación de Lucía');
+await p.evaluate(() => window.PANEL.irA('conversaciones')); await espera(900);
+ok(await p.$('#cont .solo-ver'), 'Conversaciones: en la demo se lee y se manda escribir en el móvil');
+
+// 5. en un móvil de verdad nada se sale a lo ancho
 await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); await p.reload({ waitUntil: 'networkidle0' }); await espera(500);
-ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'portada a 390 px: nada se sale a lo ancho');
+ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'a 390 px: nada se sale a lo ancho');
 ok(!errores.length, `sin errores ni archivos que falten${errores.length ? `: ${errores.join(' | ')}` : ''}`);
 await nav.close();
 console.log(`\n${total - fallos} de ${total} comprobaciones de la demostración correctas${fallos ? ` · ${fallos} FALLOS` : ''}`);

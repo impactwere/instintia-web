@@ -1,6 +1,7 @@
 // Construye lo que publica GitHub Pages a partir del asistente de WhatsApp de Instintia:
 //   js/bot.js        el motor del bot (mismo código que ../BOT_instintia-bot/src) para el navegador
-//   panel/           el panel del bot (public/index.html, panel.css, panel.js y su letra) con el motor dentro
+//   index.html       el panel del bot (public/index.html) con el móvil de pruebas a la izquierda y el motor dentro
+//   panel/           panel.css, panel.js y su letra (y un index.html que lleva a la portada)
 // Uso:  npm run construir        (BOT_DIR=<carpeta del bot> si no está en ../BOT_instintia-bot)
 import { build } from 'esbuild';
 import crypto from 'node:crypto';
@@ -52,22 +53,30 @@ await build({
 });
 
 // --- el panel ----------------------------------------------------------------------------------
+// La demostración es solo el panel: index.html es el panel con el móvil de pruebas a la izquierda (fuente/movil.html,
+// demo.js y demo.css). panel/ guarda sus archivos y su index.html solo lleva a la portada (enlaces antiguos).
 const PANEL = path.join(RAIZ, 'panel');
 fs.rmSync(PANEL, { recursive: true, force: true });
 fs.mkdirSync(path.join(PANEL, 'fuentes'), { recursive: true });
-let h = fs.readFileSync(path.join(BOT, 'public', 'index.html'), 'utf8');
+let h = fs.readFileSync(path.join(BOT, 'public', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 const cambia = (de, a, que) => { if (!h.includes(de)) throw new Error(`El panel ha cambiado: no encuentro ${que}`); h = h.replace(de, a); };
-cambia('<header class="barra">', '<header class="barra">\n  <a class="btn chico" href="../" aria-label="Volver a la demostración">← Demo</a>', 'la cabecera');
-cambia('<span class="chip demo" id="chipDemo" hidden>Datos de demostración</span>', '<span class="chip demo" id="chipDemo" hidden>Demostración · los datos viven en este navegador</span>', 'el aviso de demostración');
+const hDe = (...fs_) => crypto.createHash('sha1').update(Buffer.concat(fs_.map((f) => fs.readFileSync(f)))).digest('hex').slice(0, 8);
+const vPanel = hDe(path.join(RAIZ, 'js', 'bot.js'), path.join(BOT, 'public', 'panel.css'), path.join(BOT, 'public', 'panel.js'));
+const vDemo = hDe(path.join(RAIZ, 'demo.css'), path.join(RAIZ, 'demo.js'));
+cambia('<title>Panel del asistente · Instintia</title>', '<title>Instintia · Panel del asistente (demostración)</title>', 'el título');
+cambia('<span class="chip demo" id="chipDemo" hidden>Datos de demostración</span>', '<span class="chip demo" id="chipDemo" hidden>Demostración · datos de prueba</span>', 'el aviso de demostración');
+cambia(/<link rel="stylesheet" href="panel\.css\?v=\w+">/.exec(h)?.[0] || 'panel.css', `<link rel="stylesheet" href="panel/panel.css?v=${vPanel}">\n<link rel="stylesheet" href="demo.css?v=${vDemo}">`, 'la hoja de estilos');
+cambia('<body>\n', `<body>\n<div class="dm-marco">\n${fs.readFileSync(path.join(AQUI, 'movil.html'), 'utf8').trim()}\n<div class="dm-panel">\n`, 'el cuerpo');
+cambia('<div id="toast"', '</div>\n</div>\n<div id="toast"', 'el aviso');
 // el motor del bot va antes que el código del panel: sus fetch('/api/...') los atiende él
-cambia('<script src="panel.js', '<script src="../js/bot.js"></script>\n<script src="panel.js', 'el código del panel');
-// versión según el contenido: así nadie se queda con un panel o un motor viejo guardado en el navegador
-const huella = crypto.createHash('sha1').update(Buffer.concat(['js/bot.js'].map((f) => fs.readFileSync(path.join(RAIZ, f))).concat(['panel.css', 'panel.js'].map((f) => fs.readFileSync(path.join(BOT, 'public', f)))))).digest('hex').slice(0, 8);
-h = h.replace(/(panel\.(?:css|js))\?v=[\w]+/g, `$1?v=${huella}`).replace('src="../js/bot.js"', `src="../js/bot.js?v=${huella}"`);
-{ const ip = path.join(RAIZ, 'index.html'); const i0 = fs.readFileSync(ip, 'utf8'); const hDemo = (f) => crypto.createHash('sha1').update(fs.readFileSync(path.join(RAIZ, f))).digest('hex').slice(0, 8);
-  const i1 = i0.replace(/src="js\/bot\.js(\?v=\w+)?"/, `src="js/bot.js?v=${huella}"`).replace(/(demo\.(css|js))\?v=\w+/g, (_, f) => `${f}?v=${hDemo(f)}`); if (i1 !== i0) fs.writeFileSync(ip, i1); }
-fs.writeFileSync(path.join(PANEL, 'index.html'), `<!-- generado por fuente/construir.mjs a partir de BOT_instintia-bot/public/index.html: no editar aquí -->\n${h}`);
+cambia(/<script src="panel\.js\?v=\w+"><\/script>/.exec(h)?.[0] || 'panel.js', `<script>window.INSTINTIA_DEMO_MOVIL = true;</script>\n<script src="js/bot.js?v=${vPanel}"></script>\n<script src="panel/panel.js?v=${vPanel}"></script>\n<script src="demo.js?v=${vDemo}"></script>`, 'el código del panel');
+fs.writeFileSync(path.join(RAIZ, 'index.html'), `<!-- generado por fuente/construir.mjs a partir de BOT_instintia-bot/public/index.html y fuente/movil.html: no editar aquí -->\n${h}`);
+fs.writeFileSync(path.join(PANEL, 'index.html'), `<!doctype html><!-- generado por fuente/construir.mjs: el panel está en la portada -->
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Instintia · Panel</title>
+<meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="../"></head>
+<body><p><a href="../">Ir al panel de Instintia</a></p><script>location.replace('../' + location.hash);</script></body></html>
+`);
 for (const f of ['panel.css', 'panel.js']) fs.copyFileSync(path.join(BOT, 'public', f), path.join(PANEL, f));
 for (const f of fs.readdirSync(path.join(BOT, 'public', 'fuentes'))) fs.copyFileSync(path.join(BOT, 'public', 'fuentes', f), path.join(PANEL, 'fuentes', f));
 
-console.log(`Listo: js/bot.js (${(fs.statSync(path.join(RAIZ, 'js', 'bot.js')).size / 1024).toFixed(0)} KB) y panel/, desde ${BOT}`);
+console.log(`Listo: js/bot.js (${(fs.statSync(path.join(RAIZ, 'js', 'bot.js')).size / 1024).toFixed(0)} KB) index.html y panel/, desde ${BOT}`);

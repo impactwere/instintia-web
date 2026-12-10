@@ -1,0 +1,23 @@
+<aside class="dm" aria-label="Móvil de pruebas: escribe como un cliente">
+  <div class="dm-tit">
+    <b>Prueba el asistente</b>
+    <span>Escribe como si fueras un futuro alumno. Todo lo que pase aparece al momento en el panel.</span>
+  </div>
+  <div class="tel">
+    <div class="tel-cab" id="telCab">
+      <button type="button" class="tel-atras" id="telAtras" aria-label="Cambiar de cliente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <img src="img/anagrama.png" alt="" width="38" height="38">
+      <span class="tel-quien"><b id="telTitulo">Instintia</b><small id="telEstado">en línea · responde al momento</small></span>
+    </div>
+    <div class="tel-pant" id="telPant">
+      <div class="tel-chat" id="telChat" aria-live="polite"></div>
+      <div class="tel-clientes" id="telClientes" hidden></div>
+      <p class="tel-aviso" id="telAviso" hidden></p>
+      <form class="tel-escribe" id="telForm"><input id="telTexto" autocomplete="off" maxlength="600" placeholder="Escribe un mensaje" aria-label="Escribe al asistente como un cliente"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></form>
+    </div>
+  </div>
+  <div class="dm-pie">
+    <button type="button" class="dm-btn" id="telNuevo">+ Cliente nuevo</button>
+    <button type="button" class="dm-btn" id="telVerClientes">Cambiar de cliente</button>
+  </div>
+</aside>

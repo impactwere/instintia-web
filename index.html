@@ -1,109 +1,63 @@
-<!DOCTYPE html>
+<!-- generado por fuente/construir.mjs a partir de BOT_instintia-bot/public/index.html y fuente/movil.html: no editar aquí -->
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Instintia · Asistente de WhatsApp (demostración)</title>
-<meta name="description" content="Demostración del asistente de WhatsApp de Instintia: contesta sobre las formaciones, conoce el perfil de cada interesado y le reserva la orientación gratuita. Con su panel para la escuela.">
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0b0e0a">
-<meta property="og:title" content="Instintia · Asistente de WhatsApp">
-<meta property="og:description" content="Pruébalo: el asistente que orienta a los futuros alumnos por WhatsApp, y el panel de la escuela.">
-<meta property="og:image" content="https://impactwere.github.io/instintia-web/img/compartir.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:url" content="https://impactwere.github.io/instintia-web/">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="es_ES">
-<link rel="icon" href="img/favicon.png">
-<link rel="apple-touch-icon" href="img/icono-180.png">
-<link rel="stylesheet" href="demo.css?v=8764b63e">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Instintia · Panel del asistente (demostración)</title>
+<meta name="description" content="Panel del asistente de WhatsApp de Instintia: orientaciones, interesados, conversaciones y formaciones.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231f6f50'/%3E%3Cpath d='M12 4c-1.1 1.6-2.8 2.2-2.8 4.3 0 1 .5 1.8 1.2 2.3-1.6.6-2.6 2.2-2.6 4 0 2.2 1.9 3.4 4.2 3.4s4.2-1.2 4.2-3.4c0-1.8-1-3.4-2.6-4 .7-.5 1.2-1.3 1.2-2.3C14.8 6.2 13.1 5.6 12 4z' fill='%231a1405'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="panel/panel.css?v=857fc61c">
+<link rel="stylesheet" href="demo.css?v=01e804f2">
 </head>
 <body>
-<a class="saltar" href="#probar">Saltar al asistente</a>
-<header class="cab">
-  <div class="env cab-in">
-    <a class="marca" href="./" aria-label="Instintia, inicio de la demostración"><img src="img/anagrama.png" alt="" width="40" height="40"><span><b>Instintia</b><small>Asistente de WhatsApp</small></span></a>
-    <nav aria-label="Secciones"><a href="#que-hace">Qué hace</a><a href="#panel">El panel</a><a href="#como">Cómo probarlo</a></nav>
-    <a class="btn p" href="panel/">Abrir el panel</a>
+<div class="dm-marco">
+<aside class="dm" aria-label="Móvil de pruebas: escribe como un cliente">
+  <div class="dm-tit">
+    <b>Prueba el asistente</b>
+    <span>Escribe como si fueras un futuro alumno. Todo lo que pase aparece al momento en el panel.</span>
   </div>
+  <div class="tel">
+    <div class="tel-cab" id="telCab">
+      <button type="button" class="tel-atras" id="telAtras" aria-label="Cambiar de cliente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <img src="img/anagrama.png" alt="" width="38" height="38">
+      <span class="tel-quien"><b id="telTitulo">Instintia</b><small id="telEstado">en línea · responde al momento</small></span>
+    </div>
+    <div class="tel-pant" id="telPant">
+      <div class="tel-chat" id="telChat" aria-live="polite"></div>
+      <div class="tel-clientes" id="telClientes" hidden></div>
+      <p class="tel-aviso" id="telAviso" hidden></p>
+      <form class="tel-escribe" id="telForm"><input id="telTexto" autocomplete="off" maxlength="600" placeholder="Escribe un mensaje" aria-label="Escribe al asistente como un cliente"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></form>
+    </div>
+  </div>
+  <div class="dm-pie">
+    <button type="button" class="dm-btn" id="telNuevo">+ Cliente nuevo</button>
+    <button type="button" class="dm-btn" id="telVerClientes">Cambiar de cliente</button>
+  </div>
+</aside>
+<div class="dm-panel">
+<header class="barra">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-1.6 2.3-4 3.2-4 6.2 0 1.4.7 2.6 1.7 3.3C7.4 12.4 6 14.6 6 17.2 6 20.4 8.7 22 12 22s6-1.6 6-4.8c0-2.6-1.4-4.8-3.7-5.7 1-.7 1.7-1.9 1.7-3.3 0-3-2.4-3.9-4-6.2z"/></svg></div>
+  <div><h1>Instintia</h1><p class="sub">Panel del asistente de WhatsApp · orientación académica</p></div>
+  <span class="chip" id="estadoBot" role="status"><i></i><span>Asistente activo</span></span>
+  <span class="chip cerrado" id="estadoEquipo"><i></i><span>Equipo de orientación</span></span>
+  <span class="hueco"></span>
+  <span class="chip demo" id="chipDemo" hidden>Demostración · datos de prueba</span>
+  <label class="yo"><span>Soy</span><input id="soy" type="text" maxlength="40" autocomplete="name" placeholder="tu nombre" aria-label="Tu nombre (queda en lo que hagas)"></label>
+  <button class="btn" id="reiniciar" type="button" hidden>Reiniciar demo</button>
 </header>
-
-<main>
-  <section class="heroe" id="probar">
-    <div class="env heroe-in">
-      <div class="heroe-txt">
-        <p class="sello">Demostración para Instintia · datos inventados</p>
-        <h1>Quien escribe por WhatsApp, <em>sale con su orientación reservada.</em></h1>
-        <p class="entradilla">El asistente contesta al momento sobre las formaciones, conoce el perfil de cada persona y le reserva la orientación gratuita: en la escuela, por teléfono o por videollamada. La escuela lo ve todo en su panel.</p>
-        <ul class="puntos">
-          <li><b>A cualquier hora.</b> También de noche y en fin de semana.</li>
-          <li><b>Nunca inventa</b> fechas, plazas ni precios: los pone la escuela.</li>
-          <li><b>Pasa a una persona</b> cuando hace falta.</li>
-        </ul>
-        <div class="acciones"><a class="btn p grande" href="panel/">Ver el panel de la escuela</a><span class="pista">o escribe en el móvil →</span></div>
-      </div>
-      <div class="telefono" aria-label="Simulador de WhatsApp con el asistente de Instintia">
-        <div class="tel-marco">
-          <div class="tel-cab"><img src="img/anagrama.png" alt="" width="36" height="36"><span><b>Instintia</b><small id="telEstado">en línea · responde al momento</small></span></div>
-          <div class="tel-chat" id="telChat" aria-live="polite"></div>
-          <form class="tel-escribe" id="telForm"><input id="telTexto" autocomplete="off" maxlength="600" placeholder="Escribe un mensaje" aria-label="Escribe al asistente"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></form>
-        </div>
-        <button class="enlace reini" type="button" id="telNuevo">Empezar una conversación nueva</button>
-      </div>
-    </div>
-  </section>
-
-  <section class="seccion" id="que-hace">
-    <div class="env">
-      <h2>Qué hace el asistente</h2>
-      <p class="sub">Está hecho para una sola cosa: que cada persona interesada llegue a la orientación gratuita con su perfil ya contado.</p>
-      <div class="rejilla">
-        <article class="tarjeta"><span class="ico" aria-hidden="true">🎓</span><h3>Conoce las 14 formaciones</h3><p>Duración, modalidad, si es oficial y para quién es cada una. Si alguien no sabe qué estudiar, le ayuda a elegir.</p></article>
-        <article class="tarjeta"><span class="ico" aria-hidden="true">🧭</span><h3>Filtra el perfil</h3><p>Antes de confirmar pregunta su experiencia con animales, si estudia o trabaja y desde dónde escribe. El equipo llega a la orientación sabiéndolo.</p></article>
-        <article class="tarjeta"><span class="ico" aria-hidden="true">📅</span><h3>Reserva la orientación</h3><p>En la escuela, por teléfono o por videollamada, solo en huecos libres. La víspera la escuela le manda un recordatorio con un toque.</p></article>
-        <article class="tarjeta"><span class="ico" aria-hidden="true">🔒</span><h3>No se inventa nada</h3><p>Fechas de inicio, plazas y precios los dice solo si la escuela los ha puesto en el panel. Si no, ofrece la orientación para contarlos.</p></article>
-        <article class="tarjeta"><span class="ico" aria-hidden="true">🦉</span><h3>Sabe cuándo parar</h3><p>Un animal herido: le dice que llame al 112 o a los Agentes Forestales. Una queja o una duda rara: pasa el chat a una persona del equipo.</p></article>
-        <article class="tarjeta"><span class="ico" aria-hidden="true">✍️</span><h3>Aprende</h3><p>Lo que no supo contestar aparece en el panel. La escuela escribe la respuesta una vez y desde entonces la da él.</p></article>
-      </div>
-    </div>
-  </section>
-
-  <section class="seccion oscura" id="panel">
-    <div class="env panel-in">
-      <div>
-        <h2>El panel de la escuela</h2>
-        <p class="sub">Pensado para usarlo sin aprender nada: secciones grandes, «Hoy» con lo que hay que hacer y una explicación en cada una.</p>
-        <ul class="lista-panel">
-          <li><b>Hoy</b> · quién quiere hablar con una persona, orientaciones sin marcar y recordatorios.</li>
-          <li><b>Agenda</b> · las orientaciones con el perfil de cada persona.</li>
-          <li><b>Interesados</b> · todos los que escriben, aunque no reserven, para volver a llamarlos.</li>
-          <li><b>Conversaciones</b> · los chats, y contestar como la escuela cuando haga falta.</li>
-          <li><b>Formaciones</b> · fechas, plazas y si el asistente ofrece cada curso.</li>
-          <li><b>Asistente · Estadísticas · Actividad</b> · enseñarle respuestas, cifras y todo lo que pasa.</li>
-        </ul>
-        <a class="btn p grande" href="panel/">Abrir el panel</a>
-      </div>
-      <a class="captura" href="panel/" aria-label="Abrir el panel"><img src="img/panel.webp" alt="Panel del asistente: sección Hoy con tareas, cifras del día y orientaciones" width="1440" height="900" loading="lazy"></a>
-    </div>
-  </section>
-
-  <section class="seccion" id="como">
-    <div class="env">
-      <h2>Cómo probarlo</h2>
-      <ol class="pasos">
-        <li><b>Escribe en el móvil de arriba</b> como si fueras un futuro alumno: «¿qué cursos tenéis?», «me gustan los reptiles», «quiero una orientación gratis».</li>
-        <li><b>Abre el panel.</b> Tu conversación y tu orientación ya están en Conversaciones, Interesados y Agenda.</li>
-        <li><b>En Formaciones, pon una fecha</b> de inicio y unas plazas. Vuelve al móvil y pregúntale «¿cuándo empieza?»: ya lo sabe.</li>
-      </ol>
-      <p class="nota">Es una demostración: todo funciona dentro de tu navegador, con personas y datos inventados, y no se envía nada a nadie. En el WhatsApp de la escuela funciona igual, con su número.</p>
-    </div>
-  </section>
+<main class="marco">
+  <nav class="pest" id="pest" role="tablist" aria-label="Secciones del panel"></nav>
+  <section id="sec" aria-live="polite"></section>
+  <div class="cont" id="cont" role="tabpanel"></div>
 </main>
-
-<footer class="pie"><div class="env pie-in"><span>Demostración preparada por <b>ImpactWere</b> para Instintia.</span><button class="enlace" type="button" id="reiniciar">Volver a los datos de ejemplo</button></div></footer>
-
-<script src="js/bot.js?v=42047209"></script>
-<script src="demo.js?v=b4838874"></script>
+</div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>window.INSTINTIA_DEMO_MOVIL = true;</script>
+<script src="js/bot.js?v=857fc61c"></script>
+<script src="panel/panel.js?v=857fc61c"></script>
+<script src="demo.js?v=01e804f2"></script>
 </body>
 </html>

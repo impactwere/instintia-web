@@ -36,8 +36,8 @@
     enviar: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg>',
   };
   const SECCIONES = [
-    ['hoy', 'Hoy', '#eab843'], ['agenda', 'Agenda', '#5aa7f0'], ['interesados', 'Interesados', '#f472b6'], ['conversaciones', 'Conversaciones', '#25d366'],
-    ['formaciones', 'Formaciones', '#a3d65c'], ['asistente', 'Asistente', '#a78bfa'], ['cifras', 'Estadísticas', '#22d3ee'], ['actividad', 'Actividad', '#94a3b8'],
+    ['hoy', 'Hoy', '#1f6f50'], ['agenda', 'Agenda', '#2f6fd0'], ['interesados', 'Interesados', '#c23f7c'], ['conversaciones', 'Conversaciones', '#12895a'],
+    ['formaciones', 'Formaciones', '#5b8a1c'], ['asistente', 'Asistente', '#6b4fd0'], ['cifras', 'Estadísticas', '#0d8299'], ['actividad', 'Actividad', '#5f6b78'],
   ];
   const DESC = {
     hoy: 'Lo que hay que hacer hoy, de un vistazo.',
@@ -64,6 +64,33 @@
   const LOCAL = window.INSTINTIA_API || null; // demo publicada: el motor del bot corre en el navegador
   let datos = null; let pest = new URLSearchParams(location.hash.slice(1)).get('p') || localStorage.getItem('instintia:pest') || 'hoy';
   if (!SECCIONES.some(([id]) => id === pest)) pest = 'hoy';
+  // En la demo publicada, a la izquierda hay un móvil para escribir como un cliente: aquí los chats solo se leen
+  const DEMO_MOVIL = Boolean(window.INSTINTIA_DEMO_MOVIL);
+  // Lo nuevo desde la última vez que se miró cada sección: número naranja en su pestaña y un aviso abajo
+  const VISTO = 'instintia:visto';
+  let visto = (() => { try { return JSON.parse(localStorage.getItem(VISTO)) || null; } catch { return null; } })();
+  const claves = {
+    agenda: () => datos.reservas.filter((r) => r.estado === 'confirmada').map((r) => String(r.id)),
+    interesados: () => datos.interesados.map((i) => i.tel),
+    conversaciones: () => datos.contactos.filter((c) => c.total).map((c) => `${c.tel}:${c.total}`),
+  };
+  const nuevos = (sec) => { if (!visto?.[sec]) return []; const v = new Set(visto[sec]); return claves[sec]().filter((k) => !v.has(k)); };
+  function marcarVisto(sec) { if (!claves[sec] || !datos) return; visto = visto || {}; visto[sec] = claves[sec](); try { localStorage.setItem(VISTO, JSON.stringify(visto)); } catch { /* sin almacenamiento */ } }
+  let antes = null; // lo que había en la vuelta anterior, para avisar de lo que acaba de llegar
+  function avisarNovedades() {
+    if (!visto) { for (const k of Object.keys(claves)) marcarVisto(k); } // la primera vez, lo que ya había no cuenta como nuevo
+    const ahora = { citas: new Set(claves.agenda()), inter: new Set(claves.interesados()), deriv: new Set(datos.derivados.map((d) => d.tel || d)) };
+    if (antes) {
+      const avisos = [];
+      for (const r of datos.reservas) if (r.estado === 'confirmada' && !antes.citas.has(String(r.id))) avisos.push(`📅 Nueva orientación: ${r.nombre || 'sin nombre'} · ${diaLargo(r.fecha)} a las ${r.hora}`);
+      const conNombre = (n) => (n && !/^(cliente|número) nuevo$/i.test(n) ? n : '');
+      for (const i of datos.interesados) if (!antes.inter.has(i.tel)) avisos.push(`🙋 Nuevo interesado${conNombre(i.nombre) ? `: ${i.nombre}` : ''}`);
+      for (const t of ahora.deriv) if (!antes.deriv.has(t)) avisos.push(`💬 ${conNombre(datos.contactos.find((c) => c.tel === t)?.nombre) || 'Alguien'} quiere hablar con una persona`);
+      if (avisos.length) toast(avisos.slice(-2).join(' · '));
+    }
+    antes = ahora;
+    if (claves[pest]) marcarVisto(pest); // lo que se está mirando ya no es nuevo
+  }
   let telSel = ''; let modoSim = true; let huella = ''; let diaSel = ''; let fInt = 'todos'; let verInt = 40; let qInt = ''; let fExp = ''; let fSit = ''; let fLog = 'todo'; let qLog = ''; let qChat = ''; let recordatorios = null;
   const borradores = {}; // textos a medio escribir en el chat, por teléfono
   const guiaAbierta = {};
@@ -124,10 +151,14 @@
   };
 
   // ---------------------------------------------------------------- pestañas y cabecera
+  const ultimosNuevos = {};
   function pintarPestanas() {
     $('pest').innerHTML = SECCIONES.map(([id, nom, c]) => {
       let n = cuenta[id](); const mal = n < 0; n = Math.abs(n);
-      return `<button role="tab" type="button" id="t-${id}" data-p="${id}" style="--c:${c}" aria-selected="${pest === id}" aria-controls="cont"><span class="ico">${ICO[id]}</span>${nom}${n ? `<span class="n${mal ? ' mal' : ''}" aria-label="${n} pendientes">${n}</span>` : ''}</button>`;
+      const nv = claves[id] && pest !== id ? nuevos(id).length : 0;
+      const badge = mal && n ? `<span class="n mal" aria-label="${n} pendientes">${n}</span>` : nv ? `<span class="n nuevo" aria-label="${nv} ${nv === 1 ? 'nuevo' : 'nuevos'}">${nv}</span>` : n ? `<span class="n" aria-label="${n} pendientes">${n}</span>` : '';
+      const salta = nv > (ultimosNuevos[id] || 0); ultimosNuevos[id] = nv;
+      return `<button role="tab" type="button" id="t-${id}" data-p="${id}" style="--c:${c}" aria-selected="${pest === id}" aria-controls="cont"${salta ? ' class="salta"' : ''}><span class="ico">${ICO[id]}</span>${nom}${badge}</button>`;
     }).join('');
   }
   function pintarCabecera() {
@@ -169,14 +200,14 @@
       }
       if (x.tipo === 'marcarVarias') return `<div class="tarea" style="--c:var(--oro)"><div class="t"><b>${x.rs.length} orientaciones sin marcar</b><p>${x.rs.slice(0, 2).map((r) => `${esc(r.nombre)} (${esc(r.hora)})`).join(', ')} y ${plural(x.rs.length - 2, 'más', 'más')}. Márcalas al terminar cada una: así las estadísticas salen bien.</p></div><div class="acc"><button class="btn p chico" data-ir="agenda">Marcar en la agenda</button></div></div>`;
       if (x.tipo === 'marcar') return `<div class="tarea" style="--c:var(--oro)"><div class="t"><b>¿Se atendió a ${esc(x.r.nombre)}?</b><p>Orientación de las ${esc(x.r.hora)} · ${esc(MOD[x.r.servicio] || '')}</p></div><div class="acc"><button class="btn bien chico" data-a="atendida" data-id="${esc(x.r.id)}">Atendida</button><button class="btn chico" data-a="no_vino" data-id="${esc(x.r.id)}">No vino</button></div></div>`;
-      return `<div class="tarea" style="--c:#5aa7f0"><div class="t"><b>Recordatorios de mañana</b><p>${plural(x.n, 'persona tiene', 'personas tienen')} orientación mañana y aún no se les ha recordado.</p></div><div class="acc"><button class="btn p chico" data-ir="agenda" data-recordar>Revisar y enviar</button></div></div>`;
+      return `<div class="tarea" style="--c:#2f6fd0"><div class="t"><b>Recordatorios de mañana</b><p>${plural(x.n, 'persona tiene', 'personas tienen')} orientación mañana y aún no se les ha recordado.</p></div><div class="acc"><button class="btn p chico" data-ir="agenda" data-recordar>Revisar y enviar</button></div></div>`;
     };
     return `<p class="hola"><b>${saludo()}</b> ${t0.length ? `Tienes ${plural(t0.length, 'cosa', 'cosas')} por hacer.` : 'Todo al día: el asistente se encarga del resto.'}</p>
       <div class="kpis">
-        ${kpi('#eab843', ICO.hoy, hoy.length, `Orientaciones hoy${hoy.length ? ` · ${hoy.filter((r) => r.estado !== 'confirmada').length} hechas` : ''}`, 'agenda')}
-        ${kpi('#f472b6', ICO.interesados, nuevos, 'Interesados nuevos esta semana', 'interesados')}
-        ${kpi('#f0a73c', ICO.persona, datos.derivados.length, 'Esperan a una persona', 'conversaciones')}
-        ${kpi('#a78bfa', ICO.pregunta, datos.sinEntender.length, 'Preguntas sin respuesta', 'asistente')}
+        ${kpi('#1f6f50', ICO.hoy, hoy.length, `Orientaciones hoy${hoy.length ? ` · ${hoy.filter((r) => r.estado !== 'confirmada').length} hechas` : ''}`, 'agenda')}
+        ${kpi('#c23f7c', ICO.interesados, nuevos, 'Interesados nuevos esta semana', 'interesados')}
+        ${kpi('#e0731b', ICO.persona, datos.derivados.length, 'Esperan a una persona', 'conversaciones')}
+        ${kpi('#6b4fd0', ICO.pregunta, datos.sinEntender.length, 'Preguntas sin respuesta', 'asistente')}
       </div>
       <div class="dos ancha hoy-dos">
         <div class="caja"><h3>Para hacer ahora <span class="cuenta">${t0.length}</span></h3>${t.length ? t.map(tarea).join('') : '<div class="vacio"><b>Nada pendiente</b>Cuando alguien pida hablar con una persona, aparecerá aquí.</div>'}</div>
@@ -198,7 +229,7 @@
         <div>
           <div class="caja"><h3>Recordatorios de mañana</h3>
             ${!rec ? '<p class="nota">Cargando…</p>' : !rec.lista.length ? '<p class="nota">Mañana no hay orientaciones.</p>' : `<p class="nota">Revisa la lista y envíalos: a cada persona le llega un WhatsApp con su hora y botones para confirmar o cancelar.</p>
-              ${rec.lista.map((x) => `<label class="tarea" style="--c:#5aa7f0"><span class="t"><b>${esc(x.hora)} · ${esc(x.nombre)}</b><p>${esc(x.servicio)}${x.enviado ? ` · enviado ${hace(x.enviado)}` : ''}</p></span>${x.enviado ? '<span class="etq bien">Enviado</span>' : `<input type="checkbox" data-n="${esc(x.numero)}" checked aria-label="Enviar a ${esc(x.nombre)}">`}</label>`).join('')}
+              ${rec.lista.map((x) => `<label class="tarea" style="--c:#2f6fd0"><span class="t"><b>${esc(x.hora)} · ${esc(x.nombre)}</b><p>${esc(x.servicio)}${x.enviado ? ` · enviado ${hace(x.enviado)}` : ''}</p></span>${x.enviado ? '<span class="etq bien">Enviado</span>' : `<input type="checkbox" data-n="${esc(x.numero)}" checked aria-label="Enviar a ${esc(x.nombre)}">`}</label>`).join('')}
               ${rec.lista.some((x) => !x.enviado) ? '<button class="btn p" data-a="recordar">Enviar recordatorios</button>' : ''}`}
           </div>
           <div class="caja"><h3>Días sin orientación</h3><p class="nota">El asistente no dará huecos esos días.</p>
@@ -264,11 +295,12 @@
     const lista = cs.map((c) => `<button type="button" class="contacto" data-tel="${esc(c.tel)}" aria-current="${c.tel === telSel}"><span class="avatar ${c.cliente ? '' : 'gris'}">${esc(iniciales(c.nombre))}</span><span class="txt"><b>${esc(c.nombre)}</b><small>${esc(c.ultimo || (c.fijo ? 'Número de prueba: escribe como si fueras él' : 'Aún no ha escrito'))}</small></span><time>${c.ts ? esc(hace(c.ts)) : ''}</time>${c.derivado ? '<i class="espera" title="Espera a una persona"></i>' : ''}</button>`).join('');
     const chat = datos.chat.length ? datos.chat.map(burbuja).join('') : `<div class="sugs"><p>Escribe como si fueras un futuro alumno, o prueba una frase:</p>${SUG.map((s) => `<button type="button" data-sug>${esc(s)}</button>`).join('')}</div>`;
     return `<div class="conv">
-      <div class="caja lista-chats"><input type="search" id="qChat" placeholder="Buscar chat" value="${esc(qChat)}" aria-label="Buscar chat">${datos.demo ? '<button class="btn chico" data-a="nuevo" style="margin-top:8px">+ Probar con un número nuevo</button>' : ''}<div class="cs">${lista || '<div class="vacio">Todavía no ha escrito nadie.</div>'}</div></div>
+      <div class="caja lista-chats"><input type="search" id="qChat" placeholder="Buscar chat" value="${esc(qChat)}" aria-label="Buscar chat">${datos.demo && !DEMO_MOVIL ? '<button class="btn chico" data-a="nuevo" style="margin-top:8px">+ Probar con un número nuevo</button>' : ''}<div class="cs">${lista || '<div class="vacio">Todavía no ha escrito nadie.</div>'}</div></div>
       <div class="movil" id="movil">
         <div class="cab"><span class="avatar">${esc(iniciales(yo?.nombre))}</span><span><b>${esc(yo?.nombre || 'Elige un chat')}</b><small>${yo ? `${esc(telBonito(yo.tel))}${real ? ' · WhatsApp' : ' · simulador'}${yo.derivado ? ' · le atiende una persona' : ' · le atiende el asistente'}` : ''}</small></span></div>
         <div class="chat" id="chat" aria-live="polite">${yo ? chat : ''}</div>
-        ${yo ? `${!real ? `<div class="modo" role="group" aria-label="Quién escribe"><button type="button" data-modo="sim" aria-pressed="${comoInteresado}">Escribo como el interesado</button><button type="button" data-modo="staff" aria-pressed="${!comoInteresado}">Escribo como la escuela</button></div>` : ''}
+        ${yo && DEMO_MOVIL && !real ? `<p class="solo-ver">Para escribir como ${esc(yo.nombre)}, usa el <b>móvil de la izquierda</b>. <button type="button" class="enlace" data-a="enmovil">Abrir este chat en el móvil</button></p>` : ''}
+        ${yo && !(DEMO_MOVIL && !real) ? `${!real ? `<div class="modo" role="group" aria-label="Quién escribe"><button type="button" data-modo="sim" aria-pressed="${comoInteresado}">Escribo como el interesado</button><button type="button" data-modo="staff" aria-pressed="${!comoInteresado}">Escribo como la escuela</button></div>` : ''}
         <form class="escribe" id="formChat"><input id="texto" autocomplete="off" maxlength="1000" placeholder="${comoInteresado ? 'Escribe como un futuro alumno…' : 'Contesta como la escuela (el asistente se calla en este chat)…'}" aria-label="Mensaje"><button type="submit" aria-label="Enviar">${ICO.enviar}</button></form>` : ''}
       </div>
       <div class="caja ficha">${yo ? `<h3>${esc(inter?.nombre || yo.nombre)}</h3>${inter ? `<p>${fase(inter.fase)}</p>` : ''}
@@ -318,7 +350,7 @@
     return `<div class="dos">
       <div>
         <div class="caja"><h3>Preguntas sin respuesta <span class="cuenta">${sin.length}</span></h3><p class="nota">Lo que el asistente no supo contestar. Enséñale la respuesta y la próxima vez la dirá él.</p>
-          ${sin.length ? sin.slice(0, 40).map((x) => `<div class="tarea" style="--c:#a78bfa"><div class="t"><b>«${esc(x.texto.slice(0, 160))}»</b><p>${x.veces > 1 ? `${x.veces} veces · ` : ''}${hace(x.ts)}${x.paso ? ` · ${esc(x.paso)}` : ''}</p></div><div class="acc"><button class="btn p chico" data-ensenar="${esc(x.id)}">Enseñar respuesta</button><button class="btn chico" data-revisado="${esc(x.id)}">Ignorar</button></div></div>`).join('') : '<div class="vacio"><b>Nada pendiente</b>El asistente ha sabido contestar todo.</div>'}
+          ${sin.length ? sin.slice(0, 40).map((x) => `<div class="tarea" style="--c:#6b4fd0"><div class="t"><b>«${esc(x.texto.slice(0, 160))}»</b><p>${x.veces > 1 ? `${x.veces} veces · ` : ''}${hace(x.ts)}${x.paso ? ` · ${esc(x.paso)}` : ''}</p></div><div class="acc"><button class="btn p chico" data-ensenar="${esc(x.id)}">Enseñar respuesta</button><button class="btn chico" data-revisado="${esc(x.id)}">Ignorar</button></div></div>`).join('') : '<div class="vacio"><b>Nada pendiente</b>El asistente ha sabido contestar todo.</div>'}
         </div>
         <div class="caja" id="cajaEnsenar"><h3>Enseñar una respuesta</h3>
           <label class="campo">Pregunta de ejemplo (una por línea)<textarea id="ensEj" maxlength="800" placeholder="Ej.: ¿Se puede llegar en transporte público?"></textarea></label>
@@ -342,18 +374,18 @@
     const I = datos.interesados; const e = datos.estadisticas || {};
     const conPerfil = I.filter((i) => Object.values(i.perfil || {}).some((v) => v && v !== 'No lo dice')).length;
     const conCita = I.filter((i) => i.fase !== 'conversa').length; const orient = I.filter((i) => i.fase === 'orientado').length;
-    const pasos = [['Han escrito o pedido cita', I.length, '#eab843'], ['Han contado su perfil', conPerfil, '#f472b6'], ['Han pedido orientación', conCita, '#5aa7f0'], ['Han hecho la orientación', orient, '#3fbf7f']];
+    const pasos = [['Han escrito o pedido cita', I.length, '#1f6f50'], ['Han contado su perfil', conPerfil, '#c23f7c'], ['Han pedido orientación', conCita, '#2f6fd0'], ['Han hecho la orientación', orient, '#1f9d63']];
     const max = Math.max(1, I.length);
     const reparto = (k) => { const m = {}; for (const i of I) { const v = k === 'interes' ? i.interes : i.perfil?.[k]; if (v && v !== 'No lo dice') m[v] = (m[v] || 0) + 1; } const l = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 8); const mx = Math.max(1, ...l.map((x) => x[1])); return l.length ? `<div class="reparto">${l.map(([t, n]) => `<div class="r"><span title="${esc(t)}">${esc(t)}</span><div class="barra-h"><i style="width:${(n / mx) * 100}%"></i></div><b>${n}</b></div>`).join('')}</div>` : '<p class="nota">Aún no hay datos.</p>'; };
     const sem = (e.semanas || []).slice(-12); const mxS = Math.max(1, ...sem.map((s) => s.citas + s.faltas));
     const W = 560; const H = 170; const bw = W / Math.max(1, sem.length);
-    const graf = sem.length ? `<svg viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="Orientaciones por semana">${sem.map((s, i) => { const hc = (s.citas / mxS) * H; const hf = (s.faltas / mxS) * H; return `<rect x="${i * bw + 6}" y="${H - hc}" width="${bw - 12}" height="${hc}" rx="4" fill="#3fbf7f"><title>${s.citas} atendidas</title></rect><rect x="${i * bw + 6}" y="${H - hc - hf}" width="${bw - 12}" height="${hf}" rx="4" fill="#f0645a"><title>${s.faltas} no vinieron</title></rect><text x="${i * bw + bw / 2}" y="${H + 16}" text-anchor="middle" font-size="11" fill="#7d7f6a">${new Date(s.semana).getDate()}/${new Date(s.semana).getMonth() + 1}</text>`; }).join('')}</svg>` : '<p class="nota">Aún no hay datos.</p>';
+    const graf = sem.length ? `<svg viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="Orientaciones por semana">${sem.map((s, i) => { const hc = (s.citas / mxS) * H; const hf = (s.faltas / mxS) * H; return `<rect x="${i * bw + 6}" y="${H - hc}" width="${bw - 12}" height="${hc}" rx="4" fill="#1f9d63"><title>${s.citas} atendidas</title></rect><rect x="${i * bw + 6}" y="${H - hc - hf}" width="${bw - 12}" height="${hf}" rx="4" fill="#d2412f"><title>${s.faltas} no vinieron</title></rect><text x="${i * bw + bw / 2}" y="${H + 16}" text-anchor="middle" font-size="11" fill="#7d8880">${new Date(s.semana).getDate()}/${new Date(s.semana).getMonth() + 1}</text>`; }).join('')}</svg>` : '<p class="nota">Aún no hay datos.</p>';
     const calor = e.whatsapp?.calor; const mxC = calor ? Math.max(1, ...calor.flat()) : 1; const DS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
     const mapa = calor ? `<div class="calor">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<span>${DS[d]}</span>${calor[d].map((v, h) => `<i style="opacity:${v ? 0.15 + 0.85 * (v / mxC) : 0.05}" title="${DS[d]} ${h}:00 · ${v} mensajes"></i>`).join('')}`).join('')}<span></span>${Array.from({ length: 24 }, (_, h) => `<span style="text-align:center">${h % 6 === 0 ? h : ''}</span>`).join('')}</div>` : '';
-    return `<div class="kpis">${kpi('#eab843', ICO.interesados, I.length, 'Interesados', 'interesados')}${kpi('#5aa7f0', ICO.agenda, e.kpi?.citas30 ?? 0, 'Orientaciones en 30 días', 'agenda')}${kpi('#3fbf7f', ICO.conversaciones, e.whatsapp?.fuera ?? 0, 'Mensajes fuera de horario atendidos', 'conversaciones')}${kpi('#f0645a', ICO.persona, `${String(e.kpi?.faltasPct ?? 0).replace('.', ',')} %`, 'No vinieron (30 días)', 'agenda')}</div>
+    return `<div class="kpis">${kpi('#1f6f50', ICO.interesados, I.length, 'Interesados', 'interesados')}${kpi('#2f6fd0', ICO.agenda, e.kpi?.citas30 ?? 0, 'Orientaciones en 30 días', 'agenda')}${kpi('#1f9d63', ICO.conversaciones, e.whatsapp?.fuera ?? 0, 'Mensajes fuera de horario atendidos', 'conversaciones')}${kpi('#d2412f', ICO.persona, `${String(e.kpi?.faltasPct ?? 0).replace('.', ',')} %`, 'No vinieron (30 días)', 'agenda')}</div>
       <div class="dos igual">
         <div class="caja"><h3>Del primer mensaje a la orientación</h3><div class="embudo">${pasos.map(([t, n, c]) => `<div class="paso"><span>${esc(t)}</span><div class="barra-h"><i style="--c:${c};width:${(n / max) * 100}%"></i></div><b>${n}${n && I.length ? ` <small style="color:var(--suave);font-weight:500">${Math.round((n / I.length) * 100)}%</small>` : ''}</b></div>`).join('')}</div>${I.length >= 10 ? `<p class="resumen-embudo">De cada <b>10</b> personas que escriben, <b>${Math.round((orient / I.length) * 10)}</b> acaban haciendo la orientación${conCita > orient ? `; <b>${conCita - orient}</b> la pidieron y aún no la han hecho (pendientes o no vinieron)` : ''}.</p>` : ''}</div>
-        <div class="caja graf"><h3>Orientaciones por semana <small><span style="color:#3fbf7f">■</span> atendidas · <span style="color:#f0645a">■</span> no vinieron</small></h3>${graf}</div>
+        <div class="caja graf"><h3>Orientaciones por semana <small><span style="color:#1f9d63">■</span> atendidas · <span style="color:#d2412f">■</span> no vinieron</small></h3>${graf}</div>
       </div>
       <div class="dos igual" style="margin-top:18px">
         <div class="caja"><h3>Formaciones que más interesan</h3>${reparto('interes')}</div>
@@ -366,14 +398,14 @@
   }
 
   // ---------------------------------------------------------------- ACTIVIDAD
-  const TLOG = { cita: ['Orientación', '#3fbf7f'], cambio: ['Cambio', '#5aa7f0'], cancelacion: ['Cancelación', '#f0645a'], atendida: ['Atendida', '#3fbf7f'], no_vino: ['No vino', '#f0645a'], regla: ['A una persona', '#f0a73c'], convocatoria: ['Formaciones', '#a3d65c'], novedad: ['Novedad', '#eab843'], cierre: ['Día cerrado', '#94a3b8'], aprendida: ['Asistente', '#a78bfa'], recordatorio: ['Recordatorio', '#5aa7f0'], sistema: ['Sistema', '#94a3b8'], traspaso: ['Traspaso', '#f0a73c'] };
+  const TLOG = { cita: ['Orientación', '#1f9d63'], cambio: ['Cambio', '#2f6fd0'], cancelacion: ['Cancelación', '#d2412f'], atendida: ['Atendida', '#1f9d63'], no_vino: ['No vino', '#d2412f'], regla: ['A una persona', '#e0731b'], convocatoria: ['Formaciones', '#5b8a1c'], novedad: ['Novedad', '#1f6f50'], cierre: ['Día cerrado', '#5f6b78'], aprendida: ['Asistente', '#6b4fd0'], recordatorio: ['Recordatorio', '#2f6fd0'], sistema: ['Sistema', '#5f6b78'], traspaso: ['Traspaso', '#e0731b'] };
   function vistaActividad() {
     const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const ops = [...datos.operaciones].sort((a, b) => b.ts - a.ts).filter((o) => (fLog === 'todo' || o.tipo === fLog) && (!qLog || norm(`${o.detalle} ${o.nombre} ${o.quien}`).includes(norm(qLog)))).slice(0, 400);
     const tipos = [...new Set(datos.operaciones.map((o) => o.tipo))];
     const dias = []; for (const o of ops) { const d = isoDe(o.ts); let g = dias.at(-1); if (!g || g.d !== d) dias.push(g = { d, l: [] }); g.l.push(o); }
     return `<div class="filtros"><div class="chips" role="group" aria-label="Tipo"><button type="button" data-flog="todo" aria-pressed="${fLog === 'todo'}">Todo</button>${tipos.map((t) => `<button type="button" data-flog="${esc(t)}" aria-pressed="${fLog === t}">${esc((TLOG[t] || [t])[0])}</button>`).join('')}</div><input type="search" id="qLog" class="buscar" placeholder="Buscar" value="${esc(qLog)}" aria-label="Buscar en la actividad"></div>
-      <div class="caja">${dias.length ? dias.map((g) => `<div class="dia-log"><h4>${g.d === hoyISO() ? 'Hoy' : esc(diaLargo(g.d))}</h4>${g.l.map((o) => { const [t, c] = TLOG[o.tipo] || [o.tipo, '#94a3b8']; return `<div class="lg" style="--c:${c}"><time>${hora(o.ts)}</time><span class="tipo">${esc(t)}</span><span>${o.nombre ? `<b>${esc(o.nombre)}</b> · ` : ''}${esc(o.detalle)}${o.quien && o.quien !== 'bot' ? ` <small style="color:var(--tenue)">· ${esc(o.quien)}</small>` : ''}</span></div>`; }).join('')}</div>`).join('') : '<div class="vacio">Nada con ese filtro.</div>'}</div>`;
+      <div class="caja">${dias.length ? dias.map((g) => `<div class="dia-log"><h4>${g.d === hoyISO() ? 'Hoy' : esc(diaLargo(g.d))}</h4>${g.l.map((o) => { const [t, c] = TLOG[o.tipo] || [o.tipo, '#5f6b78']; return `<div class="lg" style="--c:${c}"><time>${hora(o.ts)}</time><span class="tipo">${esc(t)}</span><span>${o.nombre ? `<b>${esc(o.nombre)}</b> · ` : ''}${esc(o.detalle)}${o.quien && o.quien !== 'bot' ? ` <small style="color:var(--tenue)">· ${esc(o.quien)}</small>` : ''}</span></div>`; }).join('')}</div>`).join('') : '<div class="vacio">Nada con ese filtro.</div>'}</div>`;
   }
 
   // ---------------------------------------------------------------- pintar
@@ -386,7 +418,7 @@
   }
   function pintar(forzar = false) {
     if (!datos) return;
-    pintarPestanas(); pintarCabecera();
+    avisarNovedades(); pintarPestanas(); pintarCabecera();
     const h = huellaDe();
     if (!forzar && h === huella) return;
     const cont = $('cont');
@@ -465,6 +497,7 @@
         return hacer(() => panelAcc({ accion: 'convocatoria', curso: id, ...d }), a.dataset.a === 'conv' ? 'Guardado: el asistente ya lo dice' : 'Convocatoria vaciada');
       }
       case 'devolver': return hacer(() => api('/api/staff/devolver', { tel: telSel }), 'El asistente vuelve a contestar en este chat');
+      case 'enmovil': { window.dispatchEvent(new CustomEvent('instintia:abrir-en-movil', { detail: { tel: telSel } })); return; }
       case 'nuevo': { try { const r = await api('/api/contacto', {}); telSel = r.tel; modoSim = true; await refrescar(true); $('texto')?.focus(); } catch (x) { toast(x.message, true); } return; }
       default:
     }
@@ -502,5 +535,8 @@
 
   refrescar(true);
   setInterval(() => { if (!document.hidden) refrescar(); }, 2500);
+  // el móvil de la demo avisa al escribir (así el panel cambia al momento) y al cambiar de cliente
+  window.addEventListener('instintia:cambio', () => refrescar(true));
+  window.addEventListener('instintia:cliente', (e) => { const t = e.detail?.tel; if (t && t !== telSel) { telSel = t; modoSim = true; if (pest === 'conversaciones') refrescar(true); } });
   window.PANEL = { irA, refrescar, get datos() { return datos; } };
 })();
