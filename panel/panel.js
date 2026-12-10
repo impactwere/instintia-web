@@ -351,15 +351,15 @@
     const calor = e.whatsapp?.calor; const mxC = calor ? Math.max(1, ...calor.flat()) : 1; const DS = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
     const mapa = calor ? `<div class="calor">${[1, 2, 3, 4, 5, 6, 0].map((d) => `<span>${DS[d]}</span>${calor[d].map((v, h) => `<i style="opacity:${v ? 0.15 + 0.85 * (v / mxC) : 0.05}" title="${DS[d]} ${h}:00 · ${v} mensajes"></i>`).join('')}`).join('')}<span></span>${Array.from({ length: 24 }, (_, h) => `<span style="text-align:center">${h % 6 === 0 ? h : ''}</span>`).join('')}</div>` : '';
     return `<div class="kpis">${kpi('#eab843', ICO.interesados, I.length, 'Interesados', 'interesados')}${kpi('#5aa7f0', ICO.agenda, e.kpi?.citas30 ?? 0, 'Orientaciones en 30 días', 'agenda')}${kpi('#3fbf7f', ICO.conversaciones, e.whatsapp?.fuera ?? 0, 'Mensajes fuera de horario atendidos', 'conversaciones')}${kpi('#f0645a', ICO.persona, `${String(e.kpi?.faltasPct ?? 0).replace('.', ',')} %`, 'No vinieron (30 días)', 'agenda')}</div>
-      <div class="dos">
+      <div class="dos igual">
         <div class="caja"><h3>Del primer mensaje a la orientación</h3><div class="embudo">${pasos.map(([t, n, c]) => `<div class="paso"><span>${esc(t)}</span><div class="barra-h"><i style="--c:${c};width:${(n / max) * 100}%"></i></div><b>${n}${n && I.length ? ` <small style="color:var(--suave);font-weight:500">${Math.round((n / I.length) * 100)}%</small>` : ''}</b></div>`).join('')}</div></div>
         <div class="caja graf"><h3>Orientaciones por semana <small><span style="color:#3fbf7f">■</span> atendidas · <span style="color:#f0645a">■</span> no vinieron</small></h3>${graf}</div>
       </div>
-      <div class="dos" style="margin-top:18px">
+      <div class="dos igual" style="margin-top:18px">
         <div class="caja"><h3>Formaciones que más interesan</h3>${reparto('interes')}</div>
         <div class="caja"><h3>Experiencia previa</h3>${reparto('experiencia')}<h3 style="margin-top:16px">Ahora mismo…</h3>${reparto('situacion')}</div>
       </div>
-      <div class="dos" style="margin-top:18px">
+      <div class="dos igual" style="margin-top:18px">
         <div class="caja"><h3>Desde dónde escriben</h3>${reparto('procedencia')}</div>
         <div class="caja"><h3>Cuándo escribe la gente <small>últimos 90 días</small></h3>${mapa || '<p class="nota">Aún no hay datos.</p>'}<p class="nota" style="margin-top:10px">Lo que llega fuera del horario del equipo lo contesta el asistente al momento.</p></div>
       </div>`;

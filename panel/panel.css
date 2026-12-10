@@ -90,6 +90,7 @@ button.kpi:hover{border-color:color-mix(in srgb,var(--c) 60%,var(--linea));borde
 .caja{background:var(--capa);border:1px solid var(--linea);border-radius:var(--r);padding:16px;min-width:0}
 .caja+.caja{margin-top:14px}
 .dos>.caja+.caja{margin-top:0}
+.dos.igual{align-items:stretch}
 h3{margin:0 0 10px;font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px}
 h3 .cuenta{min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:var(--capa2);border:1px solid var(--linea2);font-size:12px;display:inline-grid;place-items:center}
 h3 small{font-weight:500;color:var(--suave);font-size:12.5px}
