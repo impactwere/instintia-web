@@ -267,6 +267,7 @@ dialog.pide .b{display:flex;gap:8px;justify-content:flex-end}
   .tabla-movil thead{display:none}
   .tabla-movil tr{display:block;border-bottom:1px solid var(--linea);padding:6px 0}
   .tabla-movil td{display:block;border:0;padding:3px 6px}
+  .tabla-movil td:has(> .vacia:only-child){display:none}
   .lg{grid-template-columns:46px minmax(0,1fr)}
   .lg .tipo{display:none}
 }
