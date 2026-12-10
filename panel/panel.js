@@ -411,6 +411,7 @@
     } catch (e) { console.error(e); } finally { pidiendo = false; }
   }
   function irA(p, tel) {
+    if (!SECCIONES.some(([id]) => id === p)) p = 'hoy'; // una pestaña que no existe (enlace viejo, error) no deja el panel roto
     pest = p; localStorage.setItem('instintia:pest', p); history.replaceState(null, '', `#p=${p}`);
     if (tel) { telSel = tel; modoSim = !datos.contactos.find((c) => c.tel === tel)?.derivado; }
     huella = ''; refrescar(true);
