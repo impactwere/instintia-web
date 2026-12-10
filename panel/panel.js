@@ -42,7 +42,7 @@
   const DESC = {
     hoy: 'Lo que hay que hacer hoy, de un vistazo.',
     agenda: 'Las orientaciones que ha cerrado el asistente, día a día, con el perfil de cada persona.',
-    interesados: 'Cada persona que ha escrito: qué le interesa, su perfil y en qué punto está.',
+    interesados: 'Cada persona que ha escrito: qué le interesa, su perfil y en qué paso está.',
     conversaciones: 'Los chats de WhatsApp. El asistente contesta solo; cuando alguien pide una persona, aparece aquí.',
     formaciones: 'El catálogo que conoce el asistente. Pon fechas y plazas y las dirá al momento.',
     asistente: 'Lo que no supo contestar, las respuestas que le enseñas y las novedades. Desde aquí también se puede parar el asistente.',
@@ -52,7 +52,7 @@
   const GUIA = {
     hoy: ['Arriba, las cifras del día. Pulsa una para ir a su sección.', '«Para hacer ahora» son las cosas que esperan algo de ti: personas que piden hablar con alguien, orientaciones pasadas sin marcar y recordatorios de mañana.', 'A la derecha, las orientaciones de hoy. Al terminar cada una, pulsa «Atendida» o «No vino».'],
     agenda: ['Elige un día arriba. Cada orientación trae cómo es (en la escuela, por teléfono o por videollamada) y el perfil que contó la persona.', '«Chat» abre su conversación. «Cancelar» le avisa por WhatsApp.', 'Si un día no hay orientación (festivo, formación del equipo), márcalo en «Días sin orientación»: el asistente deja de dar huecos ese día.', 'La víspera, envía los recordatorios desde «Recordatorios de mañana».'],
-    interesados: ['Aquí sale todo el que escribe, aunque no haya pedido cita: así sabes a quién volver a llamar.', 'Filtra por en qué punto está (solo ha escrito, orientación pedida, ya orientados) o por su perfil.', 'Pulsa una persona para ver su conversación.', '«Descargar en Excel» guarda en un archivo de Excel las personas que ves con los filtros puestos (por ejemplo, las que solo han escrito, para llamarlas).'],
+    interesados: ['Aquí sale todo el que escribe, aunque no haya pedido cita: así sabes a quién volver a llamar.', 'Filtra por en qué paso está (solo ha escrito, orientación pedida, ya orientados) o por su perfil.', 'Pulsa una persona para ver su conversación.', '«Descargar en Excel» guarda en un archivo de Excel las personas que ves con los filtros puestos (por ejemplo, las que solo han escrito, para llamarlas).'],
     conversaciones: window.INSTINTIA_DEMO_MOVIL
       ? ['La lista son los chats; el punto naranja es que esa persona espera a alguien del equipo.', 'En la demostración, aquí solo se leen: para escribir como un futuro alumno, usa el móvil de la izquierda («Abrir este chat en el móvil»).', 'En el panel de verdad, escribes abajo para contestar tú: el asistente se calla en ese chat hasta que pulses «Devolver al asistente».']
       : ['La lista de la izquierda son los chats; el punto naranja es que esa persona espera a alguien del equipo.', 'Para contestar tú, escribe abajo: el asistente se calla en ese chat hasta que pulses «Devolver al asistente».', 'En la demostración, «Escribo como el interesado» te deja probar el asistente como si fueras un futuro alumno.'],
