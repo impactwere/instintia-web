@@ -41,9 +41,9 @@
   function pintarCabecera(escribiendo = false) {
     const c = yo();
     $('telAtras').hidden = vista !== 'chat';
-    if (vista === 'clientes') { $('telTitulo').textContent = 'Clientes de prueba'; $('telEstado').textContent = 'elige quién escribe'; return; }
+    if (vista === 'clientes') { $('telTitulo').textContent = 'Personas de prueba'; $('telEstado').textContent = 'elige quién escribe'; return; }
     $('telTitulo').textContent = 'Instintia';
-    const quien = c && !/^(cliente|número) nuevo$/i.test(c.nombre) ? c.nombre : 'un cliente nuevo';
+    const quien = c && !/^(cliente|número) nuevo$/i.test(c.nombre) ? c.nombre : 'una persona nueva';
     $('telEstado').textContent = escribiendo ? 'escribiendo…' : `escribes como ${quien}${c?.derivado ? ' · le atiende una persona' : ''}`;
     $('telEstado').classList.toggle('escr', escribiendo);
   }
@@ -62,7 +62,7 @@
   }
   function pintarClientes() {
     const lista = contactos.filter((c) => c.canal !== 'whatsapp' && (c.total || c.tel === tel));
-    $('telClientes').innerHTML = `<button type="button" class="cli nuevo" data-nuevo><span class="av">+</span><span class="tx"><b>Cliente nuevo</b><small>Empieza una conversación desde cero</small></span></button>${
+    $('telClientes').innerHTML = `<button type="button" class="cli nuevo" data-nuevo><span class="av">+</span><span class="tx"><b>Persona nueva</b><small>Empieza una conversación desde cero</small></span></button>${
       lista.map((c) => `<button type="button" class="cli" data-tel="${esc(c.tel)}" aria-current="${c.tel === tel}"><span class="av">${esc(iniciales(c.nombre))}</span><span class="tx"><b>${esc(c.nombre)}</b><small>${esc(c.ultimo || 'Sin mensajes todavía')}</small></span><span class="ld">${c.ts ? `<time>${hora(c.ts)}</time>` : ''}${c.derivado ? '<em>con una persona</em>' : ''}</span></button>`).join('')}`;
   }
   function pintar(escribiendo = false) {

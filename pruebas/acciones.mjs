@@ -52,6 +52,13 @@ ok(await hay('.bienv'), 'el botón «Ayuda» la vuelve a abrir');
 await pulsa('[data-a="bienvOk"]');
 ok(await p.$$eval('.pest .n[title]', (l) => l.length > 0 && l.every((x) => x.title.length > 5)), 'cada número de pestaña explica qué cuenta (al pasar el ratón)');
 
+console.log('Cada pestaña se dibuja');
+for (const [sec, txt] of [['hoy', 'Para hacer ahora'], ['agenda', 'Recordatorios'], ['interesados', 'En qué paso está'], ['conversaciones', 'móvil'], ['formaciones', 'Inscripción'], ['asistente', 'Novedades'], ['cifras', 'Del primer mensaje'], ['actividad', 'Buscar']]) {
+  await ir(sec);
+  ok(await p.evaluate((t) => document.querySelector('#cont').innerHTML.includes(t), txt) && (sec === 'hoy' || !(await hay('#cont .hola'))), `«${sec}» enseña lo suyo`);
+  if (sec === 'cifras') ok(await p.$$eval('#cont svg text[font-weight="700"]', (l) => l.length > 0 && l.every((x) => /^\d+(\+\d+)?$/.test(x.textContent))), 'las barras de cada semana llevan su cifra');
+}
+await ir('hoy');
 console.log('Hoy');
 await pulsa('#cont .kpi[data-ir="agenda"]');
 ok(await p.$eval('#t-agenda', (e) => e.getAttribute('aria-selected') === 'true'), 'pulsar una cifra lleva a su sección');

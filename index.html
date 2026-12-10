@@ -8,12 +8,12 @@
 <title>Instintia · Panel del asistente (demostración)</title>
 <meta name="description" content="Panel del asistente de WhatsApp de Instintia: orientaciones, interesados, conversaciones y formaciones.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231f6f50'/%3E%3Cpath d='M12 4c-1.1 1.6-2.8 2.2-2.8 4.3 0 1 .5 1.8 1.2 2.3-1.6.6-2.6 2.2-2.6 4 0 2.2 1.9 3.4 4.2 3.4s4.2-1.2 4.2-3.4c0-1.8-1-3.4-2.6-4 .7-.5 1.2-1.3 1.2-2.3C14.8 6.2 13.1 5.6 12 4z' fill='%231a1405'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="panel/panel.css?v=75fc8195">
-<link rel="stylesheet" href="demo.css?v=22394e41">
+<link rel="stylesheet" href="panel/panel.css?v=613cbeb6">
+<link rel="stylesheet" href="demo.css?v=7330ab32">
 </head>
 <body>
 <div class="dm-marco">
-<aside class="dm" aria-label="Móvil de pruebas: escribe como un cliente">
+<aside class="dm" aria-label="Móvil de pruebas: escribe como un futuro alumno">
   <div class="dm-tit">
     <b>Prueba el asistente</b>
     <ol class="dm-pasos">
@@ -23,7 +23,7 @@
   </div>
   <div class="tel">
     <div class="tel-cab" id="telCab">
-      <button type="button" class="tel-atras" id="telAtras" aria-label="Cambiar de cliente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="tel-atras" id="telAtras" aria-label="Cambiar de persona"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <img src="img/anagrama.png" alt="" width="38" height="38">
       <span class="tel-quien"><b id="telTitulo">Instintia</b><small id="telEstado">en línea · responde al momento</small></span>
     </div>
@@ -31,12 +31,12 @@
       <div class="tel-chat" id="telChat" aria-live="polite"></div>
       <div class="tel-clientes" id="telClientes" hidden></div>
       <p class="tel-aviso" id="telAviso" hidden></p>
-      <form class="tel-escribe" id="telForm"><input id="telTexto" autocomplete="off" maxlength="600" placeholder="Escribe un mensaje" aria-label="Escribe al asistente como un cliente"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></form>
+      <form class="tel-escribe" id="telForm"><input id="telTexto" autocomplete="off" maxlength="600" placeholder="Escribe un mensaje" aria-label="Escribe al asistente como un futuro alumno"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></form>
     </div>
   </div>
   <div class="dm-pie">
-    <button type="button" class="dm-btn" id="telNuevo">+ Cliente nuevo</button>
-    <button type="button" class="dm-btn" id="telVerClientes">Cambiar de cliente</button>
+    <button type="button" class="dm-btn" id="telNuevo">+ Persona nueva</button>
+    <button type="button" class="dm-btn" id="telVerClientes">Cambiar de persona</button>
   </div>
 </aside>
 <div class="dm-panel">
@@ -60,8 +60,8 @@
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>window.INSTINTIA_DEMO_MOVIL = true;</script>
-<script src="js/bot.js?v=75fc8195"></script>
-<script src="panel/panel.js?v=75fc8195"></script>
-<script src="demo.js?v=22394e41"></script>
+<script src="js/bot.js?v=613cbeb6"></script>
+<script src="panel/panel.js?v=613cbeb6"></script>
+<script src="demo.js?v=7330ab32"></script>
 </body>
 </html>

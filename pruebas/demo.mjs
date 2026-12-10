@@ -90,9 +90,9 @@ ok(!/\d+\s?(€|euros)/.test((await ultimoBot()).t), 'y no se inventa un precio'
 
 // 4. cambiar de cliente y empezar uno nuevo
 await p.click('#telVerClientes'); await espera(700);
-ok(await p.$$eval('#telClientes .cli[data-tel]', (l) => l.some((x) => /Lucía Prueba/.test(x.textContent))), 'en «Cambiar de cliente» sale Lucía con su nombre');
+ok(await p.$$eval('#telClientes .cli[data-tel]', (l) => l.some((x) => /Lucía Prueba/.test(x.textContent))), 'en «Cambiar de persona» sale Lucía con su nombre');
 await p.click('#telClientes [data-nuevo]'); await espera(500);
-ok(await p.$$eval('#telChat [data-sug]', (l) => l.length >= 3), 'un cliente nuevo empieza con el chat vacío');
+ok(await p.$$eval('#telChat [data-sug]', (l) => l.length >= 3), 'una persona nueva empieza con el chat vacío');
 await p.click('#telVerClientes'); await espera(700);
 await p.evaluate(() => [...document.querySelectorAll('#telClientes .cli[data-tel]')].find((x) => /Lucía Prueba/.test(x.textContent)).click()); await espera(900);
 ok(/12 de enero/.test(await p.$eval('#telChat', (e) => e.textContent)), 'y se vuelve a la conversación de Lucía');
