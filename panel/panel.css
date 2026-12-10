@@ -281,3 +281,4 @@ dialog.pide .b{display:flex;gap:8px;justify-content:flex-end}
 
 .mas-filas{display:flex;justify-content:center;padding:14px}
 .mas-filas small{color:var(--suave);font-weight:500;margin-left:4px}
+.nota-cita{margin:6px 0 0;font-size:13px;color:var(--tinta);background:var(--capa2);border:1px solid var(--linea2);border-radius:8px;padding:6px 9px}

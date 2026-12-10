@@ -152,7 +152,7 @@
       : `<span class="etq ${r.estado === 'atendida' ? 'bien' : 'mal'}">${r.estado === 'atendida' ? 'Atendida' : 'No vino'}</span>`;
     const inter = datos.interesados.find((i) => i.tel === r.tel);
     return `<article class="cita ${esc(r.estado)}"><div class="hora">${esc(r.hora)}<small>${r.duracion || 30} min</small></div>
-      <div><b>${esc(r.nombre)}</b> · ${modalidad(r.servicio)}${pasadaSinMarcar(r) ? ' <span class="etq aviso">¿Se atendió?</span>' : ''}${perfilChips(r.perfil || inter?.perfil, r.perfil?.interes || inter?.interes)}</div>
+      <div><b>${esc(r.nombre)}</b> · ${modalidad(r.servicio)}${pasadaSinMarcar(r) ? ' <span class="etq aviso">¿Se atendió?</span>' : ''}${perfilChips(r.perfil || inter?.perfil, r.perfil?.interes || inter?.interes)}${r.notaCliente ? `<p class="nota-cita">📝 ${esc(r.notaCliente)}</p>` : ''}</div>
       <div class="acc">${acc}<button class="btn chico" data-chat="${esc(r.tel)}">Chat</button></div></article>`;
   }
   function vistaHoy() {
