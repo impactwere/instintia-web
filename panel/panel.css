@@ -314,3 +314,4 @@ tr.es-nuevo td:first-child b::after{content:"Nuevo";margin-left:6px;background:v
 #toast.con-acc{pointer-events:auto;display:flex;align-items:center;gap:12px}
 #toast button{border:0;border-radius:8px;background:var(--nuevo);color:#fff;font-weight:800;padding:6px 14px;min-height:34px;flex:none}
 #toast button:hover{filter:brightness(1.08)}
+.caja:has(>.tabla-movil){overflow-x:auto}

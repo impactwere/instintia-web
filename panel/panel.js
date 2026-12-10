@@ -99,7 +99,7 @@
       if (avisos.length) {
         // el aviso lleva a la sección de lo más importante: una orientación, luego quien pide una persona, luego un interesado
         const sec = ['agenda', 'conversaciones', 'interesados'].find((x) => avisos.some((a) => a[1] === x));
-        toast(avisos.slice(-2).map((a) => a[0]).join(' · '), false, sec !== pest ? { texto: 'Ver', fn: () => irA(sec) } : null);
+        toast(avisos.slice(-2).map((a) => a[0]).join(' · '), false, sec !== pest ? { texto: 'Ver', fn: () => { irA(sec); setTimeout(() => { const n = $('pest'); const cab = document.querySelector('.barra')?.offsetHeight || 0; if (n) window.scrollTo({ top: Math.max(0, n.getBoundingClientRect().top + window.scrollY - cab - 10) }); }, 60); } } : null);
       }
     }
     antes = ahora;
