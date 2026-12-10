@@ -216,16 +216,32 @@
     const n = (f) => todos.filter((i) => i.fase === f).length;
     const l = todos.filter((i) => (fInt === 'todos' || i.fase === fInt) && (!fExp || i.perfil.experiencia === fExp) && (!fSit || i.perfil.situacion === fSit)
       && (!qInt || norm(`${i.nombre} ${i.tel} ${i.interes} ${i.perfil.procedencia || ''}`).includes(norm(qInt))));
+    listaInt = l;
     const ops = (k) => [...new Set(todos.map((i) => i.perfil[k]).filter((x) => x && x !== 'No lo dice'))].sort();
     const chip = (id, t, c) => `<button type="button" data-fint="${id}" aria-pressed="${fInt === id}">${t} (${c})</button>`;
     return `<div class="filtros"><div class="chips" role="group" aria-label="En qué punto está">${chip('todos', 'Todos', todos.length)}${chip('conversa', 'Solo han escrito', n('conversa'))}${chip('cita', 'Con orientación', n('cita'))}${chip('orientado', 'Orientados', n('orientado'))}${chip('no_vino', 'No vinieron', n('no_vino'))}</div>
       <select id="fExp" aria-label="Experiencia" style="max-width:210px"><option value="">Cualquier experiencia</option>${ops('experiencia').map((x) => `<option ${x === fExp ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
       <select id="fSit" aria-label="Estudia o trabaja" style="max-width:190px"><option value="">Cualquier situación</option>${ops('situacion').map((x) => `<option ${x === fSit ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
-      <input type="search" id="qInt" class="buscar" placeholder="Buscar nombre, curso o ciudad" value="${esc(qInt)}" aria-label="Buscar interesados"></div>
+      <input type="search" id="qInt" class="buscar" placeholder="Buscar nombre, curso o ciudad" value="${esc(qInt)}" aria-label="Buscar interesados">${l.length ? `<button type="button" class="btn chico" data-csv title="Descarga a un archivo que abre Excel las personas que ves con estos filtros">Descargar lista (${l.length})</button>` : ''}</div>
       <div class="caja">${l.length ? `<table class="tabla-movil"><thead><tr><th>Persona</th><th>Perfil</th><th>Punto</th><th>Orientación</th><th>Último mensaje</th></tr></thead><tbody>
         ${l.slice(0, verInt).map((i) => `<tr class="fila" data-chat="${esc(i.tel)}" tabindex="0"><td><b>${esc(i.nombre)}</b><small>${esc(telBonito(i.tel))}</small></td><td>${perfilChips(i.perfil, i.interes) || '<small>Aún no lo ha contado</small>'}</td><td>${fase(i.fase)}${i.derivado ? ' <span class="etq aviso">Espera persona</span>' : ''}</td><td>${i.proxima ? `${esc(diaCorto(i.proxima.fecha))} · ${esc(i.proxima.hora)}<small>${esc(MOD[i.proxima.servicio] || '')}</small>` : '<small class="vacia">—</small>'}</td><td>${esc(hace(i.ultimo))}<small>${i.mensajes ? plural(i.mensajes, 'mensaje', 'mensajes') : 'sin mensajes en el chat'}</small></td></tr>`).join('')}
       </tbody></table>${l.length > verInt ? `<div class="mas-filas"><button type="button" class="btn" data-masint>Ver ${Math.min(40, l.length - verInt)} más <small>(quedan ${l.length - verInt})</small></button></div>` : ''}` : '<div class="vacio"><b>Nadie con esos filtros</b>Prueba a quitar alguno.</div>'}</div>`;
   }
+
+  // «Descargar lista»: las personas que se ven con los filtros, en un CSV que abre Excel (separado por «;» y con BOM)
+  let listaInt = [];
+  const FASE_TXT = { conversa: 'Solo ha escrito', cita: 'Con orientación', orientado: 'Orientado', no_vino: 'No vino' };
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest?.('[data-csv]')) return;
+    const c = (x) => `"${String(x ?? '').replace(/"/g, '""')}"`;
+    const f = (ts) => (ts ? new Date(ts).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '');
+    const filas = [['Nombre', 'Teléfono', 'Le interesa', 'Experiencia', 'Estudia o trabaja', 'Desde', 'Punto', 'Próxima orientación', 'Último mensaje']]
+      .concat(listaInt.map((i) => [i.nombre, telBonito(i.tel), i.interes, i.perfil.experiencia, i.perfil.situacion, i.perfil.procedencia, FASE_TXT[i.fase] || i.fase, i.proxima ? `${i.proxima.fecha} ${i.proxima.hora}` : '', f(i.ultimo)]));
+    const blob = new Blob(['\ufeff' + filas.map((r) => r.map(c).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `interesados-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast(`Lista descargada: ${plural(listaInt.length, 'persona', 'personas')}`);
+  });
 
   // ---------------------------------------------------------------- CONVERSACIONES
   function burbuja(m) {
