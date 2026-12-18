@@ -68,13 +68,21 @@ cambia('<span class="chip demo" id="chipDemo" hidden>Datos de demostración</spa
 cambia(/<link rel="stylesheet" href="panel\.css\?v=\w+">/.exec(h)?.[0] || 'panel.css', `<link rel="stylesheet" href="panel/panel.css?v=${vPanel}">\n<link rel="stylesheet" href="demo.css?v=${vDemo}">`, 'la hoja de estilos');
 cambia('<body>\n', `<body>\n<div class="dm-marco">\n${fs.readFileSync(path.join(AQUI, 'movil.html'), 'utf8').trim()}\n<div class="dm-panel">\n`, 'el cuerpo');
 cambia('<div id="toast"', '</div>\n</div>\n<div id="toast"', 'el aviso');
+// seguridad y legal: CSP sin scripts en línea, referer y pie con la privacidad propia de la demo (privacidad.html)
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
+cambia('<meta name="robots" content="noindex,nofollow">', `<meta name="robots" content="noindex,nofollow">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">\n<meta name="referrer" content="strict-origin-when-cross-origin">`, 'la meta robots');
+cambia('<div id="toast"', '<p class="dm-legal">Demostración de ImpactWere con datos inventados: no es el panel real de Instintia · <a href="privacidad.html">Privacidad</a> · <a href="privacidad.html#almacenamiento">Almacenamiento</a> · <a href="https://impactwere.com/legal.html#aviso">Aviso legal</a></p>\n<div id="toast"', 'el pie legal');
 // el motor del bot va antes que el código del panel: sus fetch('/api/...') los atiende él
-cambia(/<script src="panel\.js\?v=\w+"><\/script>/.exec(h)?.[0] || 'panel.js', `<script>window.INSTINTIA_DEMO_MOVIL = true;</script>\n<script src="js/bot.js?v=${vPanel}"></script>\n<script src="panel/panel.js?v=${vPanel}"></script>\n<script src="demo.js?v=${vDemo}"></script>`, 'el código del panel');
+cambia(/<script src="panel\.js\?v=\w+"><\/script>/.exec(h)?.[0] || 'panel.js', `<script src="js/demo-movil.js"></script>\n<script src="js/bot.js?v=${vPanel}"></script>\n<script src="panel/panel.js?v=${vPanel}"></script>\n<script src="demo.js?v=${vDemo}"></script>`, 'el código del panel');
 fs.writeFileSync(path.join(RAIZ, 'index.html'), `<!-- generado por fuente/construir.mjs a partir de BOT_instintia-bot/public/index.html y fuente/movil.html: no editar aquí -->\n${h}`);
+fs.writeFileSync(path.join(RAIZ, 'js', 'demo-movil.js'), '// generado por fuente/construir.mjs: el panel arranca con el móvil de pruebas al lado\nwindow.INSTINTIA_DEMO_MOVIL = true;\n');
+fs.writeFileSync(path.join(PANEL, 'ir.js'), "// generado por fuente/construir.mjs: lleva a la portada conservando la pestaña\nlocation.replace('../' + location.hash);\n");
 fs.writeFileSync(path.join(PANEL, 'index.html'), `<!doctype html><!-- generado por fuente/construir.mjs: el panel está en la portada -->
-<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Instintia · Panel</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="${CSP}"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Instintia · Panel (demostración)</title><meta name="description" content="El panel de la demostración de Instintia está en la portada.">
 <meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="../"></head>
-<body><p><a href="../">Ir al panel de Instintia</a></p><script>location.replace('../' + location.hash);</script></body></html>
+<body><p>Demostración de ImpactWere: no es el panel real de Instintia. <a href="../">Ir al panel de Instintia</a> · <a href="../privacidad.html">Privacidad</a></p><script src="ir.js"></script></body></html>
 `);
 for (const f of ['panel.css', 'panel.js']) fs.copyFileSync(path.join(BOT, 'public', f), path.join(PANEL, f));
 for (const f of fs.readdirSync(path.join(BOT, 'public', 'fuentes'))) fs.copyFileSync(path.join(BOT, 'public', 'fuentes', f), path.join(PANEL, 'fuentes', f));

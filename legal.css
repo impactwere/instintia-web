@@ -1,0 +1,18 @@
+/* Página de privacidad de la demostración de Instintia: verde de la marca sobre papel. */
+@font-face{font-family:"Fira Sans";font-weight:400;src:url(panel/fuentes/fira-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Fira Sans";font-weight:500;src:url(panel/fuentes/fira-500-normal.woff2) format("woff2")}
+:root{--verde:#1f6f50;--papel:#f3f4ef;--tinta:#1a221d;--suave:#4c5a52;--linea:#dfe3da}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font:17px/1.6 "Fira Sans",system-ui,sans-serif;color:var(--tinta);background:var(--papel)}
+a{color:var(--verde);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--verde);outline-offset:3px}
+.aviso{margin:0;padding:8px 16px;text-align:center;font-size:14px;background:var(--verde);color:#fff}
+.aviso a{color:#fff}
+main{width:min(100% - 40px,760px);margin:0 auto;padding:48px 0 80px}
+h1{font-size:clamp(34px,5vw,48px);line-height:1.1;margin:0 0 12px;font-weight:500;letter-spacing:-.01em}
+h2{font-size:22px;margin:36px 0 8px;font-weight:500}
+.pie{color:var(--suave);font-size:15px}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--linea);vertical-align:top}
+th{background:#e8ece4;font-weight:500}
+@media (max-width:600px){table,thead,tbody,tr,th,td{display:block}thead{display:none}td{border:0;padding:4px 12px}tr{border-bottom:1px solid var(--linea);padding:8px 0}}

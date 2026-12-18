@@ -121,3 +121,7 @@
 .tel-quien small.escr{color:#25d366}
 /* entre 1101 y 1439 px no cabe todo en la cabecera: el móvil de la izquierda ya dice que es una prueba */
 @media (min-width:1101px) and (max-width:1439px){.dm-panel #chipDemo{display:none!important}}
+
+/* pie legal de la demo (fuente/construir.mjs) */
+.dm-legal{position:fixed;left:0;right:0;bottom:4px;margin:0;text-align:center;font:12px/1.4 system-ui,sans-serif;opacity:.75;z-index:1}
+.dm-legal a{color:inherit}
