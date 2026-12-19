@@ -1,1 +1,1 @@
-{ "legal_compartida": ["panel/"] }
+{ "legal_compartida": ["panel/"], "asistente": { "abrir": "#telTexto", "entrada": "#telTexto" } }
