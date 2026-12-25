@@ -307,7 +307,8 @@
   const FASE_TXT = { conversa: 'Solo ha escrito', cita: 'Con orientación', orientado: 'Orientado', no_vino: 'No vino' };
   document.addEventListener('click', (e) => {
     if (!e.target.closest?.('[data-csv]')) return;
-    const c = (x) => `"${String(x ?? '').replace(/"/g, '""')}"`;
+    // un nombre como «=HYPERLINK(…)» no puede ser una fórmula al abrirlo en Excel (los teléfonos con + sí se quedan igual)
+    const c = (x) => { const s = String(x ?? ''); return `"${(/^[=+\-@\t\r]/.test(s) && !/^\+[\d ]+$/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`; };
     const f = (ts) => (ts ? new Date(ts).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '');
     const filas = [['Nombre', 'Teléfono', 'Le interesa', 'Experiencia', 'Estudia o trabaja', 'Desde', 'Punto', 'Próxima orientación', 'Último mensaje']]
       .concat(listaInt.map((i) => [i.nombre, telBonito(i.tel), i.interes, i.perfil.experiencia, i.perfil.situacion, i.perfil.procedencia, FASE_TXT[i.fase] || i.fase, i.proxima ? `${i.proxima.fecha} ${i.proxima.hora}` : '', f(i.ultimo)]));

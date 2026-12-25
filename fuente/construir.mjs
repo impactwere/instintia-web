@@ -74,12 +74,14 @@ cambia('<meta name="robots" content="noindex,nofollow">', `<meta name="robots" c
 cambia('<div id="toast"', '<p class="dm-legal">Demostración de ImpactWere con datos inventados: no es el panel real de Instintia · <a href="privacidad.html">Privacidad</a> · <a href="privacidad.html#almacenamiento">Almacenamiento</a> · <a href="https://impactwere.com/legal.html#aviso">Aviso legal</a></p>\n<div id="toast"', 'el pie legal');
 // el motor del bot va antes que el código del panel: sus fetch('/api/...') los atiende él
 cambia(/<script src="panel\.js\?v=\w+"><\/script>/.exec(h)?.[0] || 'panel.js', `<script src="js/demo-movil.js"></script>\n<script src="js/bot.js?v=${vPanel}"></script>\n<script src="panel/panel.js?v=${vPanel}"></script>\n<script src="demo.js?v=${vDemo}"></script>`, 'el código del panel');
+h = h.replace(/(<meta http-equiv="Content-Security-Policy"[^>]*>)/, '$1\n<script src="js/marco.js"></script>'); // marcos ajenos, https y guardado bloqueado
 fs.writeFileSync(path.join(RAIZ, 'index.html'), `<!-- generado por fuente/construir.mjs a partir de BOT_instintia-bot/public/index.html y fuente/movil.html: no editar aquí -->\n${h}`);
 fs.writeFileSync(path.join(RAIZ, 'js', 'demo-movil.js'), '// generado por fuente/construir.mjs: el panel arranca con el móvil de pruebas al lado\nwindow.INSTINTIA_DEMO_MOVIL = true;\n');
 fs.writeFileSync(path.join(PANEL, 'ir.js'), "// generado por fuente/construir.mjs: lleva a la portada conservando la pestaña\nlocation.replace('../' + location.hash);\n");
 fs.writeFileSync(path.join(PANEL, 'index.html'), `<!doctype html><!-- generado por fuente/construir.mjs: el panel está en la portada -->
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="${CSP}"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<script src="../js/marco.js"></script><meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Instintia · Panel (demostración)</title><meta name="description" content="El panel de la demostración de Instintia está en la portada.">
 <meta http-equiv="refresh" content="0; url=../"><link rel="canonical" href="../"></head>
 <body><p>Demostración de ImpactWere: no es el panel real de Instintia. <a href="../">Ir al panel de Instintia</a> · <a href="../privacidad.html">Privacidad</a></p><script src="ir.js"></script></body></html>
