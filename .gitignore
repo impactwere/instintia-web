@@ -2,3 +2,5 @@ node_modules/
 .claude/
 *.log
 DONE*.md
+.env*
+!.env.example
