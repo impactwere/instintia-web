@@ -25,6 +25,12 @@ const ok = (c, n) => { total++; if (!c) fallos++; console.log(`  ${c ? '✓' : '
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const nav = await puppeteer.launch({ executablePath: exe, headless: true });
 const p = await nav.newPage();
+// en fin de semana la escuela no tiene orientaciones y no habría ninguna que marcar: la página cree que es martes a mediodía
+const ahora = new Date();
+if ([0, 6].includes(ahora.getDay())) {
+  const martes = new Date(ahora); martes.setDate(martes.getDate() + (ahora.getDay() === 0 ? 2 : 3)); martes.setHours(12, 0, 0, 0);
+  await p.evaluateOnNewDocument((ms) => { const D = Date; window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + ms); } static now() { return D.now() + ms; } }; }, martes - ahora);
+}
 const errores = []; p.on('pageerror', (e) => errores.push(e.message));
 await p.setViewport({ width: 1440, height: 900 });
 await p.goto(`${U}/`, { waitUntil: 'networkidle0' });

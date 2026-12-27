@@ -109,7 +109,7 @@
 .dm-panel .barra{gap:10px;padding:10px 18px}
 .dm-panel .barra>div:nth-child(2){flex:none}
 .dm-panel .barra .sub{white-space:nowrap}
-@media (min-width:1101px) and (max-width:1679px){.dm-panel .barra .sub,.dm-panel #estadoEquipo{display:none}}
+@media (min-width:721px) and (max-width:1679px){.dm-panel .barra .sub,.dm-panel #estadoEquipo{display:none}}
 @media (min-width:1101px) and (max-width:1279px){.dm-panel .yo span{display:none}}
 @media (max-width:900px),(pointer:coarse){
   .tel-atras{min-width:44px;min-height:44px;margin:-8px -6px -8px -10px}
@@ -125,3 +125,16 @@
 /* pie legal de la demo (fuente/construir.mjs) */
 .dm-legal{position:fixed;left:0;right:0;bottom:4px;margin:0;text-align:center;font:12px/1.4 system-ui,sans-serif;opacity:.75;z-index:1}
 .dm-legal a{color:inherit}
+/* 27/12/2026: en móvil y tableta la línea legal va arriba (fija abajo se pintaba encima del campo de escribir) y al escribir la letra es de 16 px
+   (con menos, el iPhone amplía la página). El título de la página es el del asistente, que es lo primero que se ve; el del panel es de segundo nivel */
+.dm-tit>h1{margin:0;font-size:17px;line-height:1.3;font-weight:800;letter-spacing:-.01em;color:var(--tinta)}
+.dm-panel .barra h2.dm-marca{margin:0;font:800 italic 21px/1.1 Fira,sans-serif;letter-spacing:-.01em}
+@media (max-width:1100px){
+  body{display:flex;flex-direction:column}
+  .dm-legal{position:static;order:-1;opacity:1;padding:8px 14px;color:var(--suave)}
+  .dm-legal a{display:inline-block;padding:5px 0}
+  .dm-panel .barra{flex-wrap:wrap}
+}
+@media (max-width:1100px),(pointer:coarse){#telTexto,.dm-panel .barra .yo input{font-size:16px}}
+@media (max-width:720px){.dm-panel .barra h2.dm-marca{font-size:19px}}
+@media (max-width:380px){.dm-panel .barra h2.dm-marca{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}

@@ -67,6 +67,7 @@ cambia('<title>Panel del asistente · Instintia</title>', '<title>Instintia · P
 cambia('<span class="chip demo" id="chipDemo" hidden>Datos de demostración</span>', '<span class="chip demo" id="chipDemo" hidden>Demostración · datos de prueba</span>', 'el aviso de demostración');
 cambia(/<link rel="stylesheet" href="panel\.css\?v=\w+">/.exec(h)?.[0] || 'panel.css', `<link rel="stylesheet" href="panel/panel.css?v=${vPanel}">\n<link rel="stylesheet" href="demo.css?v=${vDemo}">`, 'la hoja de estilos');
 cambia('<body>\n', `<body>\n<div class="dm-marco">\n${fs.readFileSync(path.join(AQUI, 'movil.html'), 'utf8').trim()}\n<div class="dm-panel">\n`, 'el cuerpo');
+cambia('<h1>Instintia</h1>', '<h2 class="dm-marca">Instintia</h2>', 'el título del panel (el de la página es el del asistente)');
 cambia('<div id="toast"', '</div>\n</div>\n<div id="toast"', 'el aviso');
 // seguridad y legal: CSP sin scripts en línea, referer y pie con la privacidad propia de la demo (privacidad.html)
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
