@@ -1,6 +1,6 @@
 # Instintia · demostración del asistente de WhatsApp
 
-**https://impactwere.github.io/instintia-web/** · `noindex` hasta que la escuela la apruebe.
+**https://impactwere.com/instintia-web/** · `noindex` hasta que la escuela la apruebe.
 
 La escuela no quiere web: quiere un **asistente de WhatsApp** y su panel. La demostración es **solo el panel**, con un
 **móvil de pruebas a la izquierda**:
